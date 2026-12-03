@@ -204,15 +204,15 @@ export default function AdminDashboard() {
 
       {/* Main Content Area */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
-        <div className="border-b border-slate-100 bg-slate-50 flex">
+        <div className="border-b border-slate-100 bg-slate-50 flex overflow-x-auto">
           <button 
-            className={`px-6 py-4 text-sm font-bold border-b-2 transition-colors ${activeTab === 'pendentes' ? 'border-[var(--color-brand-green)] text-[var(--color-brand-blue-dark)]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            className={`px-4 sm:px-6 py-4 text-sm font-bold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'pendentes' ? 'border-[var(--color-brand-green)] text-[var(--color-brand-blue-dark)]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             onClick={() => setActiveTab('pendentes')}
           >
             Fila de Aprovação ({pendingPosts.length})
           </button>
           <button 
-            className={`px-6 py-4 text-sm font-bold border-b-2 transition-colors ${activeTab === 'publicados' ? 'border-[var(--color-brand-green)] text-[var(--color-brand-blue-dark)]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            className={`px-4 sm:px-6 py-4 text-sm font-bold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'publicados' ? 'border-[var(--color-brand-green)] text-[var(--color-brand-blue-dark)]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             onClick={() => setActiveTab('publicados')}
           >
             Conteúdo Online ({publishedPosts.length})
@@ -265,7 +265,7 @@ export default function AdminDashboard() {
                       </p>
                     </td>
                     <td className="px-6 py-4 text-sm text-slate-600">{formatDate(post.criado_em)}</td>
-                    <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
+                    <td className="px-6 py-4 text-right flex items-center justify-end gap-2 whitespace-nowrap">
                       <Link 
                         href={`/publicacoes/${post.id}`}
                         className="inline-flex items-center gap-1 px-4 py-2 bg-slate-50 text-[var(--color-brand-blue-light)] text-sm font-medium rounded-lg hover:bg-slate-100 transition-colors border border-slate-200"

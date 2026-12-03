@@ -59,7 +59,7 @@ export default function AcervoPage() {
     <div className="flex flex-col items-center w-full min-h-screen">
       
       {/* Header Section */}
-      <section className="w-full bg-institutional-gradient text-white pt-24 pb-16 relative overflow-hidden">
+      <section className="w-full bg-institutional-gradient text-white pt-10 pb-12 md:pt-16 md:pb-16 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--color-brand-orange)] opacity-20 blur-[150px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-[var(--color-brand-yellow)] opacity-10 blur-[140px] pointer-events-none" />
         
@@ -68,7 +68,7 @@ export default function AcervoPage() {
             <span className="h-2 w-2 rounded-full bg-[var(--color-brand-yellow)]" />
             PET-Saúde GT 03 • Afrânio
           </span>
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">Acervo de Publicações</h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6">Acervo de Publicações</h1>
           <p className="text-blue-100 max-w-2xl text-lg mb-10">
             Explore as ações comunitárias em Afrânio, cartilhas educativas e artigos produzidos por pesquisadores, preceptores e monitores do PET-Saúde GT 03.
           </p>

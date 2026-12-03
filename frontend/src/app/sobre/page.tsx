@@ -13,7 +13,7 @@ export default function Sobre() {
   return (
     <article className="w-full pb-20">
       {/* Cabeçalho institucional */}
-      <section className="relative w-full bg-institutional-gradient text-white pt-16 pb-20 overflow-hidden">
+      <section className="relative w-full bg-institutional-gradient text-white pt-10 pb-16 md:pt-16 md:pb-20 overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--color-brand-orange)] opacity-20 blur-[130px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-[var(--color-brand-yellow)] opacity-10 blur-[130px] pointer-events-none" />
         <div className="max-w-4xl mx-auto px-6 relative z-10">
@@ -21,7 +21,7 @@ export default function Sobre() {
             <span className="h-2 w-2 rounded-full bg-[var(--color-brand-yellow)]" />
             GT 03 • UNIVASF &amp; Prefeitura de Afrânio
           </span>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
             Sobre o PET-Saúde GT 03
           </h1>
           <p className="text-blue-100/90 text-lg max-w-2xl leading-relaxed">

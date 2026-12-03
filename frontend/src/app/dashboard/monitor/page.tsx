@@ -69,15 +69,15 @@ export default function MonitorDashboard() {
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error}</p>}
       
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow group">
-            <div className={`h-14 w-14 rounded-2xl flex items-center justify-center ${stat.bg} ${stat.color} group-hover:scale-110 transition-transform`}>
-              <stat.icon size={24} />
+          <div key={stat.label} className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4 hover:shadow-md transition-shadow group">
+            <div className={`h-11 w-11 sm:h-14 sm:w-14 rounded-2xl flex items-center justify-center shrink-0 ${stat.bg} ${stat.color} group-hover:scale-110 transition-transform`}>
+              <stat.icon size={22} />
             </div>
-            <div>
-              <p className="text-slate-500 text-sm font-semibold">{stat.label}</p>
-              <h3 className="text-3xl font-extrabold text-slate-900">{stat.value}</h3>
+            <div className="min-w-0">
+              <p className="text-slate-500 text-xs sm:text-sm font-semibold truncate">{stat.label}</p>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{stat.value}</h3>
             </div>
           </div>
         ))}

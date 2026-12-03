@@ -44,7 +44,7 @@ export default function Home() {
     <div id="inicio" className="flex flex-col items-center justify-center w-full overflow-hidden">
       
       {/* Hero Section */}
-      <section className="relative w-full max-w-6xl mx-auto px-6 pt-24 pb-24 flex flex-col items-center text-center">
+      <section className="relative w-full max-w-6xl mx-auto px-6 pt-10 pb-16 md:pt-20 md:pb-24 flex flex-col items-center text-center">
         {/* Background glow combining PET-Saúde (blue/orange) + Prefeitura de Afrânio (green) */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85%] h-[85%] bg-gradient-to-tr from-[var(--color-brand-blue-light)]/20 via-[var(--color-brand-green)]/15 to-[var(--color-brand-orange)]/20 blur-3xl -z-10 rounded-full" />
 
@@ -62,7 +62,7 @@ export default function Home() {
         </motion.div>
 
         <motion.h1 
-          className="text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900 mb-6 max-w-4xl leading-tight"
+          className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900 mb-6 max-w-4xl leading-tight"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -196,7 +196,7 @@ export default function Home() {
       </section>
 
       {/* Tipos de Conteúdo (Bento Grid) */}
-      <section className="w-full max-w-6xl mx-auto px-6 pb-32 scroll-mt-32" id="sobre">
+      <section className="w-full max-w-6xl mx-auto px-6 pb-20 md:pb-32 scroll-mt-32" id="sobre">
         <div className="mb-12 text-center md:text-left">
           <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">O que o PET-Saúde GT 03 oferece?</h2>
           <p className="text-lg text-slate-600 font-medium">Saúde digital e ensino em serviço integrados à rede municipal de Afrânio.</p>
@@ -205,7 +205,7 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Card 1 */}
           <motion.div 
-            className="md:col-span-2 glass-card p-10 flex flex-col justify-between group overflow-hidden relative border-t-4 border-t-[var(--color-brand-blue-light)] cursor-default"
+            className="md:col-span-2 glass-card p-6 sm:p-10 flex flex-col justify-between group overflow-hidden relative border-t-4 border-t-[var(--color-brand-blue-light)] cursor-default"
             whileHover={{ y: -6, scale: 1.01 }}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -233,7 +233,7 @@ export default function Home() {
 
           {/* Card 2 */}
           <motion.div 
-            className="glass-card p-10 flex flex-col justify-between group bg-gradient-to-br from-[var(--color-brand-green)] to-[var(--color-brand-green-dark)] text-white overflow-hidden relative shadow-[0_10px_40px_rgba(0,158,73,0.25)] border-t border-l border-white/20 cursor-default"
+            className="glass-card p-6 sm:p-10 flex flex-col justify-between group bg-gradient-to-br from-[var(--color-brand-green)] to-[var(--color-brand-green-dark)] text-white overflow-hidden relative shadow-[0_10px_40px_rgba(0,158,73,0.25)] border-t border-l border-white/20 cursor-default"
             whileHover={{ y: -6, scale: 1.02 }}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -256,7 +256,7 @@ export default function Home() {
 
           {/* Card 3 */}
           <motion.div 
-            className="glass-card p-10 flex flex-col justify-between group overflow-hidden relative border-t-4 border-t-[var(--color-brand-orange)] cursor-default"
+            className="glass-card p-6 sm:p-10 flex flex-col justify-between group overflow-hidden relative border-t-4 border-t-[var(--color-brand-orange)] cursor-default"
             whileHover={{ y: -6, scale: 1.02 }}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}

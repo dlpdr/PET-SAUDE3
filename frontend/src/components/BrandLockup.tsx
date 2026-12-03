@@ -41,11 +41,11 @@ export default function BrandLockup({ variant = "navbar" }: BrandLockupProps) {
   }
 
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="h-8 w-28 relative shrink-0">
+    <div className="flex items-center gap-2 sm:gap-2.5">
+      <div className="h-7 w-24 sm:h-8 sm:w-28 relative shrink-0">
         <Image src="/logos/petsaude.png" alt="PET-Saúde GT 03" fill className="object-contain object-left" />
       </div>
-      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--color-brand-orange)]/10 text-[var(--color-brand-orange)] border border-[var(--color-brand-orange)]/25 whitespace-nowrap">
+      <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-[var(--color-brand-orange)]/10 text-[var(--color-brand-orange)] border border-[var(--color-brand-orange)]/25 whitespace-nowrap">
         GT 03
       </span>
       <div className="hidden sm:block h-6 w-px bg-slate-200 mx-0.5" aria-hidden="true" />
