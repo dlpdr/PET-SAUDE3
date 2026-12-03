@@ -196,7 +196,7 @@ export default function AdminDashboard() {
             <h2 className="text-amber-800 font-bold text-lg mb-1">Fila de Aprovação ({pendingPosts.length})</h2>
             <p className="text-amber-700 text-sm">
               Existem {pendingPosts.length} publicações enviadas pelos monitores aguardando a sua revisão. 
-              Revise cuidadosamente antes de publicar no portal oficial.
+              Revise cuidadosamente antes de publicar no portal oficial do PET-Saúde GT 03.
             </p>
           </div>
         </div>
@@ -206,13 +206,13 @@ export default function AdminDashboard() {
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
         <div className="border-b border-slate-100 bg-slate-50 flex">
           <button 
-            className={`px-6 py-4 text-sm font-bold border-b-2 transition-colors ${activeTab === 'pendentes' ? 'border-[var(--color-brand-blue-dark)] text-[var(--color-brand-blue-dark)]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            className={`px-6 py-4 text-sm font-bold border-b-2 transition-colors ${activeTab === 'pendentes' ? 'border-[var(--color-brand-green)] text-[var(--color-brand-blue-dark)]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             onClick={() => setActiveTab('pendentes')}
           >
             Fila de Aprovação ({pendingPosts.length})
           </button>
           <button 
-            className={`px-6 py-4 text-sm font-bold border-b-2 transition-colors ${activeTab === 'publicados' ? 'border-[var(--color-brand-blue-dark)] text-[var(--color-brand-blue-dark)]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            className={`px-6 py-4 text-sm font-bold border-b-2 transition-colors ${activeTab === 'publicados' ? 'border-[var(--color-brand-green)] text-[var(--color-brand-blue-dark)]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             onClick={() => setActiveTab('publicados')}
           >
             Conteúdo Online ({publishedPosts.length})

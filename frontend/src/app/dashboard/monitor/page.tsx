@@ -88,11 +88,11 @@ export default function MonitorDashboard() {
         <div className="p-6 md:p-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-slate-900">Minhas Publicações</h2>
-            <p className="text-sm text-slate-500 font-medium mt-1">Gerencie seus rascunhos e acompanhe o status de aprovação.</p>
+            <p className="text-sm text-slate-500 font-medium mt-1">Gerencie seus rascunhos e acompanhe a aprovação das publicações do PET-Saúde GT 03.</p>
           </div>
           <Link 
             href="/dashboard/monitor/nova-publicacao" 
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-blue-light)] text-white text-sm font-bold rounded-xl hover:shadow-[0_8px_20px_rgba(74,144,226,0.3)] hover:-translate-y-0.5 active:scale-95 transition-all"
+            className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white text-sm font-bold rounded-xl hover:shadow-[0_8px_20px_rgba(0,158,73,0.28)] hover:-translate-y-0.5 active:scale-95 transition-all"
           >
             Nova Publicação <ArrowUpRight size={18} />
           </Link>

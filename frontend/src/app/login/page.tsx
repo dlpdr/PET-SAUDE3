@@ -3,12 +3,12 @@
 import { motion } from "framer-motion";
 import { Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import api, { getApiErrorMessage } from "@/lib/api";
 import Cookies from "js-cookie";
 import GoogleLogin from '@/components/GoogleLogin';
+import BrandLockup from '@/components/BrandLockup';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -68,14 +68,12 @@ export default function LoginPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-blue-dark)] via-[var(--color-brand-blue-light)] to-[var(--color-brand-orange)]" />
+        <div className="absolute top-0 left-0 right-0 h-1.5 brand-ribbon" />
 
-        <div className="h-12 w-32 relative mb-8">
-          <Image src="/logos/petsaude.png" alt="PET Saúde" fill className="object-contain" />
-        </div>
+        <BrandLockup variant="auth" />
 
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">Bem-vindo de volta</h1>
-        <p className="text-slate-500 text-sm mb-8 text-center">Entre na sua conta para acessar o acervo e interagir com as publicações.</p>
+        <h1 className="text-2xl font-bold text-slate-900 mb-2 text-center">Bem-vindo ao PET-Saúde GT 03</h1>
+        <p className="text-slate-500 text-sm mb-8 text-center">Entre na sua conta para acessar o acervo e interagir com as publicações do GT 03.</p>
 
         {errorMsg && (
           <div className="w-full bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-100 mb-6 text-center">
@@ -126,7 +124,7 @@ export default function LoginPage() {
           <button 
             type="submit"
             disabled={isLoading}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-blue-light)] text-white rounded-xl font-semibold hover:shadow-[0_8px_20px_rgba(74,144,226,0.3)] hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-[var(--color-brand-blue-dark)] via-[var(--color-brand-blue-royal)] to-[var(--color-brand-green)] text-white rounded-xl font-semibold hover:shadow-[0_8px_20px_rgba(0,158,73,0.28)] hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isLoading ? <Loader2 size={18} className="animate-spin" /> : <>Entrar <ArrowRight size={18} /></>}
           </button>

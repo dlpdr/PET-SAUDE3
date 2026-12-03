@@ -78,7 +78,7 @@ class PublicationViewSet(viewsets.ModelViewSet):
         publication.data_publicacao = timezone.now()
         publication.motivo_rejeicao = None
         publication.save()
-        email_sent = deliver('Publicação aprovada | PET Saúde',
+        email_sent = deliver('Publicação aprovada | PET-Saúde GT 03',
             f'Sua publicação "{publication.titulo}" foi aprovada e está disponível no portal.', publication.autor.email)
         return Response({'status': 'Publicação aprovada', 'email_sent': email_sent})
 
@@ -92,7 +92,7 @@ class PublicationViewSet(viewsets.ModelViewSet):
         publication.status = 'rejeitado'
         publication.motivo_rejeicao = motivo
         publication.save()
-        email_sent = deliver('Publicação precisa de correções | PET Saúde',
+        email_sent = deliver('Publicação precisa de correções | PET-Saúde GT 03',
             f'Sua publicação "{publication.titulo}" foi rejeitada.\n\nMotivo: {motivo}\n\nCorrija o conteúdo e envie novamente pelo painel.', publication.autor.email)
         return Response({'status': 'Publicação rejeitada', 'email_sent': email_sent})
 

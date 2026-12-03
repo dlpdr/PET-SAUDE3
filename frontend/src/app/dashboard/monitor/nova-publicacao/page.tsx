@@ -81,9 +81,10 @@ export default function NovaPublicacao() {
       </Link>
 
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="h-1 w-full brand-ribbon" />
         <div className="p-6 md:p-8 border-b border-slate-100">
           <h2 className="text-xl font-bold text-slate-800">Detalhes da Publicação</h2>
-          <p className="text-sm text-slate-500 mt-1">Preencha os dados abaixo. Você pode salvar como rascunho e terminar depois.</p>
+          <p className="text-sm text-slate-500 mt-1">Preencha os dados abaixo para o portal PET-Saúde GT 03. Você pode salvar como rascunho e terminar depois.</p>
         </div>
 
         <div className="p-6 md:p-8">

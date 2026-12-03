@@ -48,7 +48,7 @@ class MonitorListCreateView(generics.ListCreateAPIView):
         user.set_password(temp_password)
         user.save()
 
-        email_sent = deliver('Sua conta de Monitor no PET Saúde',
+        email_sent = deliver('Sua conta de Monitor no PET-Saúde GT 03',
             f'Olá {user.first_name},\n\nSua conta de monitor foi criada.\nUsuário: {user.username}\nSenha temporária: {temp_password}\n\nEntre em {settings.FRONTEND_URL}/login e altere sua senha.', user.email)
 
         headers = self.get_success_headers(serializer.data)

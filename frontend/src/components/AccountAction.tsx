@@ -3,10 +3,10 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Mail, Lock, Loader2, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import api, { getApiErrorMessage } from '@/lib/api';
+import BrandLockup from '@/components/BrandLockup';
 
 type Mode = 'confirm' | 'resend' | 'request-reset' | 'reset';
 const titles: Record<Mode, string> = {
@@ -18,10 +18,10 @@ const endpoints: Record<Mode, string> = {
   'request-reset': 'request-password-reset', reset: 'reset-password',
 };
 const descriptions: Record<Mode, string> = {
-  confirm: 'Confirme seu endereço de e-mail para ativar a sua conta.',
-  resend: 'Não recebeu o e-mail? Digite seu e-mail para enviarmos um novo link de ativação.',
-  'request-reset': 'Esqueceu a senha? Enviaremos um link seguro para você redefinir seu acesso.',
-  reset: 'Digite e confirme a sua nova senha para acessar a plataforma.',
+  confirm: 'Confirme seu endereço de e-mail para ativar a sua conta no PET-Saúde GT 03.',
+  resend: 'Não recebeu o e-mail? Digite seu e-mail para enviarmos um novo link de ativação do PET-Saúde GT 03.',
+  'request-reset': 'Esqueceu a senha? Enviaremos um link seguro para você redefinir seu acesso ao PET-Saúde GT 03.',
+  reset: 'Digite e confirme a sua nova senha para acessar o portal PET-Saúde GT 03.',
 };
 
 function Form({ mode }: { mode: Mode }) {
@@ -66,11 +66,9 @@ function Form({ mode }: { mode: Mode }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-blue-dark)] via-[var(--color-brand-blue-light)] to-[var(--color-brand-orange)]" />
+        <div className="absolute top-0 left-0 right-0 h-1.5 brand-ribbon" />
 
-        <div className="h-12 w-32 relative mb-6">
-          <Image src="/logos/petsaude.png" alt="PET Saúde" fill className="object-contain" />
-        </div>
+        <BrandLockup variant="auth" />
 
         <h1 className="text-2xl font-bold text-slate-900 mb-2">{titles[mode]}</h1>
         <p className="text-slate-500 text-sm mb-6 text-center">{descriptions[mode]}</p>
@@ -134,7 +132,7 @@ function Form({ mode }: { mode: Mode }) {
             
             <button 
               disabled={busy || done} 
-              className="w-full mt-2 flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-blue-light)] text-white rounded-xl font-semibold hover:shadow-[0_8px_20px_rgba(74,144,226,0.3)] hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full mt-2 flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-[var(--color-brand-blue-dark)] via-[var(--color-brand-blue-royal)] to-[var(--color-brand-green)] text-white rounded-xl font-semibold hover:shadow-[0_8px_20px_rgba(0,158,73,0.28)] hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {busy ? <Loader2 size={18} className="animate-spin" /> : done ? <CheckCircle2 size={18} /> : <>{titles[mode]} <ArrowRight size={18} /></>}
             </button>

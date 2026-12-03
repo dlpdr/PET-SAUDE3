@@ -3,10 +3,10 @@
 import { motion } from "framer-motion";
 import { Mail, Lock, User, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { useState } from "react";
 import api, { getApiErrorMessage } from "@/lib/api";
 import GoogleLogin from "@/components/GoogleLogin";
+import BrandLockup from "@/components/BrandLockup";
 
 export default function RegisterPage() {
   
@@ -58,7 +58,7 @@ export default function RegisterPage() {
       
       {/* Decorações de Fundo */}
       <div className="absolute top-[30%] left-[20%] w-[30%] h-[30%] rounded-full bg-[var(--color-brand-orange)] opacity-10 blur-[120px] -z-10 pointer-events-none" />
-      <div className="absolute bottom-[10%] right-[20%] w-[25%] h-[25%] rounded-full bg-[var(--color-brand-blue-light)] opacity-20 blur-[100px] -z-10 pointer-events-none" />
+      <div className="absolute bottom-[10%] right-[20%] w-[25%] h-[25%] rounded-full bg-[var(--color-brand-green)] opacity-15 blur-[100px] -z-10 pointer-events-none" />
 
       <motion.div 
         className="glass-card w-full max-w-md p-8 md:p-10 flex flex-col items-center relative overflow-hidden"
@@ -67,14 +67,12 @@ export default function RegisterPage() {
         transition={{ duration: 0.5 }}
       >
         {/* Detalhe de borda superior */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-orange)] via-[var(--color-brand-blue-light)] to-[var(--color-brand-blue-dark)]" />
+        <div className="absolute top-0 left-0 right-0 h-1.5 brand-ribbon" />
 
-        <div className="h-12 w-32 relative mb-6">
-          <Image src="/logos/petsaude.png" alt="PET Saúde" fill className="object-contain" />
-        </div>
+        <BrandLockup variant="auth" />
 
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">Crie sua conta</h1>
-        <p className="text-slate-500 text-sm mb-6 text-center">Faça parte da nossa plataforma acadêmica e tenha acesso às atividades.</p>
+        <h1 className="text-2xl font-bold text-slate-900 mb-2 text-center">Crie sua conta no GT 03</h1>
+        <p className="text-slate-500 text-sm mb-6 text-center">Faça parte do portal PET-Saúde GT 03 (UNIVASF &amp; Prefeitura de Afrânio) e acompanhe as atividades.</p>
 
         {feedback && (
           <div className={`w-full mb-6 p-4 rounded-xl flex items-start gap-3 text-sm ${feedback.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>

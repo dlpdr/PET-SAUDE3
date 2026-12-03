@@ -225,9 +225,12 @@ export default function PublicacaoDetalhe() {
             <ArrowLeft size={16} /> Voltar para o Acervo
           </Link>
           
-          <div className="flex items-center gap-3 mb-4">
-            <span className="px-3 py-1 bg-[var(--color-brand-blue-light)] text-white text-xs font-bold rounded-full uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-2.5 mb-4">
+            <span className="px-3.5 py-1 bg-[var(--color-brand-green)] text-white text-xs font-bold rounded-full uppercase tracking-wider shadow-sm">
               {post.categoria}
+            </span>
+            <span className="px-3 py-1 bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-semibold rounded-full">
+              PET-Saúde GT 03
             </span>
           </div>
           
@@ -272,6 +275,8 @@ export default function PublicacaoDetalhe() {
           </div>
         </div>
       </section>
+
+      <div className="w-full h-1 brand-ribbon print:hidden" />
 
       <section className="w-full max-w-4xl mx-auto px-6 py-12 flex flex-col md:flex-row gap-12">
         

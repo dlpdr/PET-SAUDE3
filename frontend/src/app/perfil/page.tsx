@@ -63,13 +63,14 @@ export default function PerfilPage() {
     <div className="flex flex-col items-center min-h-[80vh] w-full px-6 py-12">
       
       <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden mt-12">
+        <div className="h-1.5 w-full brand-ribbon" />
         <div className="bg-slate-50/50 p-8 border-b border-slate-100 flex items-center gap-4">
-          <div className="h-16 w-16 rounded-full bg-[var(--color-brand-blue-light)]/10 text-[var(--color-brand-blue-dark)] flex items-center justify-center">
+          <div className="h-16 w-16 rounded-full bg-[var(--color-brand-green)]/10 text-[var(--color-brand-green-dark)] flex items-center justify-center">
             <Lock size={28} />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Mudar Senha</h1>
-            <p className="text-slate-500 mt-1">Gerencie a segurança da sua conta.</p>
+            <p className="text-slate-500 mt-1">Gerencie a segurança da sua conta no PET-Saúde GT 03.</p>
           </div>
         </div>
 
@@ -126,7 +127,7 @@ export default function PerfilPage() {
             <button 
               type="submit"
               disabled={isSubmitting}
-              className="mt-4 flex items-center justify-center gap-2 py-3 bg-[var(--color-brand-blue-dark)] text-white rounded-xl font-medium hover:bg-slate-800 transition-all shadow-sm disabled:opacity-50"
+              className="mt-4 flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white rounded-xl font-medium hover:shadow-md transition-all shadow-sm disabled:opacity-50"
             >
               {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
               Salvar Nova Senha
