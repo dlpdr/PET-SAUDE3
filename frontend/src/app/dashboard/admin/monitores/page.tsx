@@ -114,13 +114,16 @@ export default function AdminMonitoresPage() {
     <div className="flex flex-col gap-8 pb-12">
       
       {/* Header */}
-      <div className="flex items-center gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-        <div className="h-12 w-12 rounded-xl bg-[var(--color-brand-blue-light)]/10 text-[var(--color-brand-blue-dark)] flex items-center justify-center">
-          <Users size={24} />
-        </div>
-        <div>
-          <h2 className="text-xl font-bold text-slate-800">Gerenciar Usuários & Monitores</h2>
-          <p className="text-sm text-slate-500">Crie contas de monitores ou gerencie todos os usuários da plataforma.</p>
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="h-1 w-full brand-ribbon" />
+        <div className="flex items-center gap-4 p-6">
+          <div className="h-12 w-12 rounded-xl bg-[var(--color-brand-green)]/10 text-[var(--color-brand-green-dark)] flex items-center justify-center">
+            <Users size={24} />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-800">Gerenciar Usuários &amp; Monitores</h2>
+            <p className="text-sm text-slate-500">Gerencie os monitores e usuários do PET-Saúde GT 03.</p>
+          </div>
         </div>
       </div>
 
@@ -191,7 +194,7 @@ export default function AdminMonitoresPage() {
 
               <button 
                 type="submit" disabled={isSubmitting}
-                className="mt-2 w-full flex items-center justify-center gap-2 bg-[var(--color-brand-blue-dark)] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors disabled:opacity-50"
+                className="mt-2 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white py-2.5 rounded-lg text-sm font-medium hover:shadow-md transition-all disabled:opacity-50"
               >
                 {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
                 Cadastrar Monitor

@@ -177,11 +177,11 @@ if os.environ.get('EMAIL_HOST'):
     EMAIL_TIMEOUT = 15
     EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
     EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'PET Saude <noreply@petsaude.com.br>')
+    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'PET-Saúde GT 03 <noreply@petsaude.com.br>')
 else:
     # Sem configuração de e-mail: apenas imprime no console (desenvolvimento)
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'PET Saúde <noreply@localhost>')
+    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'PET-Saúde GT 03 <noreply@localhost>')
 
 # ─── GOOGLE OAUTH E REDIRECIONAMENTOS ─────────────────────────
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')

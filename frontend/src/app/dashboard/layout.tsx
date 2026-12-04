@@ -1,12 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { LayoutDashboard, PlusCircle, LogOut, CheckSquare, Users, Library, ExternalLink, Loader2 } from "lucide-react";
+import { LayoutDashboard, PlusCircle, LogOut, CheckSquare, Users, Library, ExternalLink, Loader2, Menu, X, Home } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import Cookies from "js-cookie";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
+import BrandLockup from "@/components/BrandLockup";
 
 export default function DashboardLayout({
   children,
@@ -15,7 +17,8 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   // Protect routes based on pathname, but use actual user role for the UI
   const requiresAdminRoute = pathname.includes("/dashboard/admin");
   const { user, isLoading: isCheckingAuth } = useRequireAuth(requiresAdminRoute ? "admin" : ["monitor", "admin"]);
@@ -23,6 +26,7 @@ export default function DashboardLayout({
   const isAdmin = user?.role === "admin";
 
   const handleLogout = () => {
+    setMobileMenuOpen(false);
     Cookies.remove("access_token");
     Cookies.remove("refresh_token");
     Cookies.remove("user_role");
@@ -45,103 +49,168 @@ export default function DashboardLayout({
 
   const navItems = isAdmin ? adminNavItems : monitorNavItems;
 
+  const renderSidebarBody = (onNavigate?: () => void) => (
+    <>
+      <div className="flex-1 overflow-y-auto py-5 px-4 flex flex-col gap-1.5">
+        <p className="px-4 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+          {isAdmin ? "Menu do Admin • GT 03" : "Menu do Monitor • GT 03"}
+        </p>
+
+        {navItems.map((item) => {
+          const isActive = pathname === item.href || (pathname.includes('/revisar') && item.href === '/dashboard/admin');
+          return (
+            <Link
+              key={item.name}
+              href={item.href}
+              onClick={onNavigate}
+              className={`min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all ${
+                isActive
+                  ? "bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white shadow-md"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              <item.icon size={18} />
+              <span className="font-medium text-sm">{item.name}</span>
+            </Link>
+          );
+        })}
+
+        <div className="my-3 border-t border-slate-100" />
+
+        <Link
+          href="/"
+          onClick={onNavigate}
+          className="min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"
+        >
+          <Home size={18} />
+          <span className="font-medium text-sm">Início do Portal</span>
+        </Link>
+
+        <Link
+          href="/publicacoes"
+          onClick={onNavigate}
+          className="min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"
+        >
+          <ExternalLink size={18} />
+          <span className="font-medium text-sm">Ver Acervo Público</span>
+        </Link>
+      </div>
+
+      <div className="p-4 border-t border-slate-100 flex flex-col gap-1">
+        <div className="px-3 py-2 mb-2 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2.5">
+          <div className="h-7 w-16 relative shrink-0">
+            <Image src="/logos/afranio.png" alt="Prefeitura de Afrânio" fill className="object-contain object-left" />
+          </div>
+          <span className="text-[11px] font-medium text-slate-500 leading-tight">Parceria Prefeitura de Afrânio</span>
+        </div>
+        <Link
+          href="/perfil"
+          onClick={onNavigate}
+          className="min-h-[44px] w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"
+        >
+          <Users size={18} />
+          <span className="font-medium text-sm">Mudar Senha</span>
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="min-h-[44px] w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-red-50 hover:text-red-600 transition-all"
+        >
+          <LogOut size={18} />
+          <span className="font-medium text-sm">Sair da Conta</span>
+        </button>
+      </div>
+    </>
+  );
+
   if (isCheckingAuth) {
     return <div className="flex min-h-screen items-center justify-center gap-3 text-slate-600"><Loader2 className="animate-spin" /> Verificando acesso...</div>;
   }
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden">
-      
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col hidden md:flex">
-        <div className="h-20 flex items-center px-8 border-b border-slate-100">
-          <Link href="/" className="h-10 w-24 relative cursor-pointer">
-            <Image src="/logos/petsaude.png" alt="PET Saúde" fill className="object-contain object-left" />
+    <div className="flex min-h-dvh md:h-screen bg-slate-50 md:overflow-hidden pt-1">
+      {/* Faixa institucional fixa no topo */}
+      <div className="fixed top-0 left-0 right-0 h-1 z-[60] brand-ribbon print:hidden" />
+
+      {/* Sidebar Desktop */}
+      <aside className="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col shrink-0">
+        <div className="h-20 flex items-center px-6 border-b border-slate-100 shrink-0">
+          <Link href="/" className="block cursor-pointer hover:opacity-90 transition-opacity" aria-label="Início PET-Saúde GT 03">
+            <BrandLockup variant="sidebar" />
           </Link>
         </div>
-
-        <div className="flex-1 overflow-y-auto py-6 px-4 flex flex-col gap-2">
-          <p className="px-4 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-            {isAdmin ? "Menu do Admin" : "Menu do Monitor"}
-          </p>
-          
-          {navItems.map((item) => {
-            const isActive = pathname === item.href || (pathname.includes('/revisar') && item.href === '/dashboard/admin');
-            return (
-              <Link 
-                key={item.name} 
-                href={item.href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  isActive 
-                    ? "bg-[var(--color-brand-blue-dark)] text-white shadow-md" 
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                <item.icon size={18} />
-                <span className="font-medium text-sm">{item.name}</span>
-              </Link>
-            );
-          })}
-
-          <div className="my-4 border-t border-slate-100" />
-          
-          <Link 
-            href="/publicacoes"
-            className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"
-            target="_blank"
-          >
-            <ExternalLink size={18} />
-            <span className="font-medium text-sm">Ver Site Público</span>
-          </Link>
-        </div>
-
-        <div className="p-4 border-t border-slate-100 flex flex-col gap-1">
-          <Link 
-            href="/perfil"
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"
-          >
-            <Users size={18} />
-            <span className="font-medium text-sm">Mudar Senha</span>
-          </Link>
-          <button 
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-red-50 hover:text-red-600 transition-all"
-          >
-            <LogOut size={18} />
-            <span className="font-medium text-sm">Sair da Conta</span>
-          </button>
-        </div>
+        {renderSidebarBody()}
       </aside>
 
+      {/* Drawer Mobile */}
+      {mobileMenuOpen && (
+        <div id="dashboard-mobile-drawer" className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <aside aria-label="Menu do painel" className="relative z-10 w-72 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col pt-1">
+            <div className="h-16 flex items-center justify-between px-4 border-b border-slate-100 shrink-0">
+              <Link href="/" onClick={() => setMobileMenuOpen(false)} className="block" aria-label="Início PET-Saúde GT 03">
+                <BrandLockup variant="sidebar" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Fechar menu do painel"
+                className="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            {renderSidebarBody(() => setMobileMenuOpen(false))}
+          </aside>
+        </div>
+      )}
+
       {/* Main Content */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden">
+      <main className="flex-1 flex flex-col min-w-0 md:h-screen md:overflow-hidden">
         {/* Top Header */}
-        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-8 z-10">
-          <h1 className="text-xl font-bold text-slate-800">
-            {isAdmin ? "Painel de Administração" : "Painel do Monitor"}
-          </h1>
-          
-          <div className="flex items-center gap-4">
+        <header className="sticky top-1 md:static h-16 md:h-20 bg-white/90 backdrop-blur-md border-b border-slate-200 flex items-center justify-between gap-3 px-4 md:px-8 z-20 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="dashboard-mobile-drawer"
+              aria-label="Abrir menu do painel"
+              className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-slate-200 text-[var(--color-brand-blue-dark)] hover:bg-slate-100 shrink-0"
+            >
+              <Menu size={20} />
+            </button>
+            <h1 className="text-base sm:text-xl font-bold text-slate-800 truncate">
+              {isAdmin ? "Painel Administrativo — GT 03" : "Painel do Monitor — GT 03"}
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
             <div className="text-right hidden sm:block">
               <p className="text-sm font-bold text-slate-900">{isAdmin ? "Admin Oficial" : "Sua Conta"}</p>
-              <p className="text-xs text-slate-500">{isAdmin ? "Coordenador" : "Monitor"}</p>
+              <p className="text-xs text-slate-500">{isAdmin ? "Coordenador • GT 03" : "Monitor • GT 03"}</p>
             </div>
-            <div className={`h-10 w-10 rounded-full text-white flex items-center justify-center font-bold shadow-sm ${isAdmin ? "bg-slate-800" : "bg-gradient-to-tr from-[var(--color-brand-blue-light)] to-[var(--color-brand-orange)]"}`}>
-              {isAdmin ? "AD" : "U"}
+            <div className={`h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center font-bold shadow-sm ${isAdmin ? "bg-gradient-to-tr from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white" : "bg-gradient-to-tr from-[var(--color-brand-orange)] to-[var(--color-brand-yellow)] text-slate-900"}`}>
+              {isAdmin ? "AD" : "M"}
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-y-auto p-8 relative">
-           {/* Fundo sutil */}
+        <div className="flex-1 md:overflow-y-auto p-4 sm:p-6 md:p-8 relative">
+          {/* Fundos sutis temáticos */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--color-brand-blue-light)] opacity-5 blur-[100px] pointer-events-none" />
-          
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[var(--color-brand-green)] opacity-5 blur-[100px] pointer-events-none" />
+
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="max-w-5xl mx-auto h-full"
+            className="max-w-5xl mx-auto"
           >
             {children}
           </motion.div>

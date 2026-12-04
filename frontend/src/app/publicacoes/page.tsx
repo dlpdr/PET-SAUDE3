@@ -58,15 +58,18 @@ export default function AcervoPage() {
     <div className="flex flex-col items-center w-full min-h-screen">
       
       {/* Header Section */}
-      <section className="w-full bg-[var(--afranio-green)] text-white pt-14 pb-14 relative overflow-hidden">
-        <div className="absolute inset-0 editorial-pattern opacity-20 pointer-events-none" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--sertao-sun)] opacity-20 blur-[150px] pointer-events-none" />
+      <section className="w-full bg-institutional-gradient text-white pt-10 pb-12 md:pt-16 md:pb-16 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--color-brand-orange)] opacity-20 blur-[150px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-[var(--color-brand-yellow)] opacity-10 blur-[140px] pointer-events-none" />
         
         <div className="max-w-6xl mx-auto px-6 relative z-10 text-center flex flex-col items-center">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-white/75 mb-3">Afrânio · Pernambuco</p>
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">Atividades e produções</h1>
-          <p className="text-white/85 max-w-2xl text-lg mb-10">
-            Explore os relatos das ações comunitárias, materiais educativos e produções do PET-Saúde no território.
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-bold uppercase tracking-wider mb-5">
+            <span className="h-2 w-2 rounded-full bg-[var(--color-brand-yellow)]" />
+            PET-Saúde GT 03 • Afrânio
+          </span>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6">Acervo de Publicações</h1>
+          <p className="text-blue-100 max-w-2xl text-lg mb-10">
+            Explore as ações comunitárias em Afrânio, cartilhas educativas e artigos produzidos por pesquisadores, preceptores e monitores do PET-Saúde GT 03.
           </p>
 
           <div className="w-full max-w-2xl relative">
@@ -78,10 +81,11 @@ export default function AcervoPage() {
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
               placeholder="Buscar por título, palavra-chave ou autor..." 
-              className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white text-slate-800 shadow-xl focus:outline-none focus:ring-4 focus:ring-[var(--color-brand-blue-light)] transition-all"
+              className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white text-slate-800 shadow-xl focus:outline-none focus:ring-4 focus:ring-[var(--color-brand-green)]/50 transition-all"
             />
           </div>
         </div>
+        <div className="absolute bottom-0 left-0 right-0 h-1 brand-ribbon" />
       </section>
 
       {/* Main Content Area */}
@@ -95,9 +99,9 @@ export default function AcervoPage() {
               <button
                 key={cat}
                 onClick={() => { setActiveCategory(cat); setPage(1); }}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus-visible:outline-offset-2 ${
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                   activeCategory === cat 
-                    ? "bg-[var(--afranio-green)] text-white shadow-md"
+                    ? "bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white shadow-md" 
                     : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
                 }`}
               >
@@ -117,7 +121,7 @@ export default function AcervoPage() {
             {filteredPosts.map((post, index) => (
               <motion.div 
                 key={post.id}
-                className="group bg-white rounded-3xl border border-[var(--border-soft)] overflow-hidden shadow-sm hover:shadow-[0_20px_40px_rgba(26,36,25,0.10)] transition-all duration-500 hover:-translate-y-1 flex flex-col"
+                className="group bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-500 hover:-translate-y-2 flex flex-col"
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05, duration: 0.6, ease: "easeOut" }}

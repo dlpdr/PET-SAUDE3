@@ -123,6 +123,7 @@ export default function EditarPublicacao() {
       </Link>
 
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="h-1 w-full brand-ribbon" />
         {existingImages.length > 0 && <div className="p-6 grid grid-cols-2 gap-4">
           {existingImages.map(image => {
             const src = getMediaUrl(image.imagem);

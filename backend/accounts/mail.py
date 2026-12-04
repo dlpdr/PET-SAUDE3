@@ -42,6 +42,6 @@ def send_account_link(user, purpose):
     route = 'confirmar-email' if purpose == 'confirm' else 'redefinir-senha'
     title = 'Confirme seu e-mail' if purpose == 'confirm' else 'Redefina sua senha'
     link = f'{settings.FRONTEND_URL.rstrip("/")}/{route}?token={raw}'
-    if not deliver(f'{title} | PET Saúde',
+    if not deliver(f'{title} | PET-Saúde GT 03',
         f'Olá {user.first_name},\n\n{title}: {link}\n\nEste link vale por {hours} hora(s) e só pode ser usado uma vez.\nSe não solicitou, ignore este e-mail.', user.email):
         raise MailUnavailable()

@@ -203,7 +203,7 @@ export default function PublicacaoDetalhe() {
   const imagensGaleria = post.imagens || [];
 
   return (
-    <div className="flex flex-col items-center w-full min-h-screen bg-[var(--surface)]">
+    <div className="flex flex-col items-center w-full min-h-screen bg-white">
       {post.status !== 'publicado' && <p role="status" className="w-full bg-amber-50 p-4 text-center text-amber-900">Esta publicação está {post.status === 'pendente' ? 'em análise' : post.status === 'rascunho' ? 'em rascunho' : 'rejeitada'} e não é visível ao público.</p>}
       {role === 'admin' && post.status === 'pendente' && <div className="w-full max-w-4xl flex flex-wrap gap-3 p-4 print:hidden">
         <button disabled={busyModeration} onClick={() => moderate('approve')} className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-50">Aprovar</button>
@@ -212,7 +212,7 @@ export default function PublicacaoDetalhe() {
       </div>}
       <p role="status" className="text-center text-sm text-slate-700">{feedback}</p>
       
-      <section className="w-full relative h-[48vh] min-h-[340px] flex items-end justify-center group overflow-hidden">
+      <section className="w-full relative h-[40vh] min-h-[300px] flex items-end justify-center group overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center transition-all duration-500 ease-in-out"
           style={{ backgroundImage: `url(${capaUrl})` }}
@@ -220,13 +220,16 @@ export default function PublicacaoDetalhe() {
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent" />
         
         <div className="w-full max-w-4xl mx-auto px-6 relative z-10 pb-12">
-          <Link href="/publicacoes" className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors mb-6 text-sm font-medium print:hidden">
-            <ArrowLeft size={16} /> Voltar às atividades
+          <Link href="/publicacoes" className="inline-flex items-center gap-2 text-white/70 hover:text-white transition-colors mb-6 text-sm font-medium print:hidden">
+            <ArrowLeft size={16} /> Voltar para o Acervo
           </Link>
           
-          <div className="flex items-center gap-3 mb-4">
-            <span className="px-3 py-1 bg-[var(--afranio-blue)] text-white text-xs font-bold rounded-full uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-2.5 mb-4">
+            <span className="px-3.5 py-1 bg-[var(--color-brand-green)] text-white text-xs font-bold rounded-full uppercase tracking-wider shadow-sm">
               {post.categoria}
+            </span>
+            <span className="px-3 py-1 bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-semibold rounded-full">
+              PET-Saúde GT 03
             </span>
           </div>
           
@@ -272,11 +275,13 @@ export default function PublicacaoDetalhe() {
         </div>
       </section>
 
+      <div className="w-full h-1 brand-ribbon print:hidden" />
+
       <section className="w-full max-w-4xl mx-auto px-6 py-12 flex flex-col md:flex-row gap-12">
         
         <div className="flex-1">
           <motion.div 
-            className="text-[var(--text-strong)] text-lg md:text-xl leading-[1.8] font-serif whitespace-pre-wrap
+            className="text-slate-800 text-lg md:text-xl leading-loose font-serif whitespace-pre-wrap
                        [&>h2]:text-3xl [&>h2]:font-bold [&>h2]:text-slate-900 [&>h2]:mt-12 [&>h2]:mb-6 [&>h2]:font-sans [&>h2]:tracking-tight
                        [&>h3]:text-2xl [&>h3]:font-bold [&>h3]:text-slate-900 [&>h3]:mt-10 [&>h3]:mb-4 [&>h3]:font-sans
                        [&>p]:mb-6
