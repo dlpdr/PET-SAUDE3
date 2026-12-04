@@ -20,7 +20,7 @@ export default function GoogleLogin() {
   const busy = useRef(false);
   const router = useRouter();
   const [error, setError] = useState('');
-  if (!clientId) return null;
+  if (!clientId) return <p role="status" className="text-center text-sm text-slate-600">Login Google indisponível: configure NEXT_PUBLIC_GOOGLE_CLIENT_ID no frontend e reinicie o servidor.</p>;
 
   async function login({ credential }: { credential: string }) {
     if (busy.current) return;
@@ -40,10 +40,17 @@ export default function GoogleLogin() {
   }
 
   return <div className="w-full flex flex-col items-center gap-3">
-    <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onError={() => setError('Não foi possível carregar o login Google. Use seu usuário e senha.')} onReady={() => {
-      if (!window.google || !target.current) return;
-      window.google.accounts.id.initialize({ client_id: clientId, callback: login });
-      window.google.accounts.id.renderButton(target.current, { theme: 'outline', size: 'large', text: 'continue_with' });
+    <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onError={() => setError('Não foi possível carregar os serviços do Google. Confira sua conexão e tente novamente.')} onReady={() => {
+      if (!window.google || !target.current) {
+        setError('O serviço de login do Google não ficou disponível nesta página. Recarregue e tente novamente.');
+        return;
+      }
+      try {
+        window.google.accounts.id.initialize({ client_id: clientId, callback: login });
+        window.google.accounts.id.renderButton(target.current, { theme: 'outline', size: 'large', text: 'continue_with' });
+      } catch {
+        setError('A configuração do Google não foi aceita. Confira o Client ID e as origens autorizadas.');
+      }
     }} />
     <div ref={target} />
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

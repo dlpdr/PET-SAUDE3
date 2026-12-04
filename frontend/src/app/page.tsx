@@ -35,16 +35,15 @@ export default function Home() {
   };
 
   const getDefaultImage = (categoria: string) => {
-    if (categoria?.includes("Cartilha")) return "https://images.unsplash.com/photo-1576091160550-2173ff9e5ee5?q=80&w=600&auto=format&fit=crop";
-    if (categoria?.includes("Artigo")) return "https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=600&auto=format&fit=crop";
-    return "https://images.unsplash.com/photo-1526256262350-7da7584cf5eb?q=80&w=600&auto=format&fit=crop";
+    void categoria;
+    return "/images/atividade-fallback.svg";
   };
 
   return (
     <div id="inicio" className="flex flex-col items-center justify-center w-full overflow-hidden">
       
       {/* Hero Section */}
-      <section className="relative w-full max-w-6xl mx-auto px-6 pt-28 pb-28 flex flex-col items-center text-center">
+      <section className="relative w-full max-w-6xl mx-auto px-6 pt-16 md:pt-20 pb-20 flex flex-col items-center text-center">
         {/* Background glow specific to Hero */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-gradient-to-tr from-blue-100/40 via-transparent to-orange-50/40 blur-3xl -z-10 rounded-full" />
 
@@ -58,7 +57,7 @@ export default function Home() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500"></span>
           </span>
-          Portal Oficial de Publicações
+          Grupo Tutorial · Ensino, serviço e comunidade
         </motion.div>
 
         <motion.h1 
@@ -67,8 +66,8 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          Descubra os trabalhos do <br className="hidden md:block"/>
-          <span className="text-gradient drop-shadow-sm">PET Saúde</span>
+          Saúde construída com <br className="hidden md:block"/>
+          <span className="text-gradient drop-shadow-sm">Afrânio</span>
         </motion.h1>
 
         <motion.p 
@@ -77,7 +76,7 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         >
-          A vitrine digital de ações comunitárias, cartilhas educativas e artigos científicos desenvolvidos no Vale do São Francisco.
+          Um diário vivo das ações, encontros e aprendizados construídos pelo PET-Saúde junto às comunidades de Afrânio, no Sertão do São Francisco.
         </motion.p>
 
         <motion.div 
@@ -121,11 +120,11 @@ export default function Home() {
       </section>
 
       {/* Latest Publications Vitrine */}
-      <section className="w-full max-w-6xl mx-auto px-6 py-24 scroll-mt-24" id="acervo">
+      <section className="w-full max-w-6xl mx-auto px-6 py-20 scroll-mt-24" id="acervo">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
-            <h2 className="text-3xl font-bold text-slate-900 mb-2">Trabalhos Recentes</h2>
-            <p className="text-slate-600">Acompanhe as últimas atualizações, eventos e materiais publicados.</p>
+            <h2 className="text-3xl font-bold text-slate-900 mb-2">A vida do projeto no território</h2>
+            <p className="text-slate-600">Relatos de atividades, encontros e materiais produzidos pelo grupo.</p>
           </div>
           <Link href="/publicacoes" className="text-[var(--color-brand-orange)] font-medium flex items-center gap-2 hover:gap-3 transition-all">
             Ver todo o acervo <ArrowRight size={18} />
@@ -189,8 +188,23 @@ export default function Home() {
         )}
       </section>
 
+      <section id="territorios" className="w-full bg-[var(--afranio-green-soft)] border-y border-[var(--border-soft)] scroll-mt-28">
+        <div className="max-w-6xl mx-auto px-6 py-16 grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-center">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[var(--afranio-green)]">Sertão do São Francisco</p>
+            <h2 className="mt-3 text-3xl md:text-4xl font-extrabold text-[var(--text-strong)]">Saúde feita com cada comunidade</h2>
+          </div>
+          <div>
+            <p className="text-lg leading-relaxed text-[var(--text-muted)]">As atividades acontecem na sede de Afrânio e em seus distritos e comunidades, aproximando universidade, serviços de saúde e moradores.</p>
+            <div className="mt-5 flex flex-wrap gap-2" aria-label="Territórios de atuação">
+              {["Afrânio · sede", "Caboclo", "Arizona", "Barra das Melâncias", "Cachoeira do Roberto", "Extrema", "Poção de Afrânio"].map((territorio) => <span key={territorio} className="rounded-full border border-[var(--border-soft)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--text-muted)]">{territorio}</span>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Tipos de Conteúdo (Bento Grid) */}
-      <section className="w-full max-w-6xl mx-auto px-6 pb-32 scroll-mt-32" id="sobre">
+      <section className="w-full max-w-6xl mx-auto px-6 pt-20 pb-24 scroll-mt-32" id="sobre">
         <div className="mb-12 text-center md:text-left">
           <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">O que você encontra aqui?</h2>
           <p className="text-lg text-slate-600 font-medium">Nossa plataforma organiza e centraliza todo o conhecimento gerado.</p>

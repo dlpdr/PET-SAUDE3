@@ -27,9 +27,9 @@ def deliver(subject, body, recipient):
         return False
     try:
         return send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient], fail_silently=False) == 1
-    except Exception:
-        # Avoid recording SMTP credentials or message bodies in logs.
-        logger.error('Falha no envio de e-mail. Verifique a configuração do provedor.')
+    except Exception as error:
+        # Keep the diagnostic useful without logging credentials or message contents.
+        logger.error('Falha no envio de e-mail. tipo=%s', type(error).__name__)
         return False
 
 

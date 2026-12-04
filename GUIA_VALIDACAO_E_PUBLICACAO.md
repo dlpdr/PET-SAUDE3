@@ -128,6 +128,18 @@ Antes de publicar:
 
 Envie primeiro a saída dos testes Django e do comando `makemigrations --check --dry-run`. Informe os endereços públicos, provedor SMTP e contato institucional quando disponíveis. Não envie o conteúdo de `.env`, senhas, tokens ou chaves SSH.
 
+## 8. Cadastro e login Google em desenvolvimento local
+
+Para desenvolver sem SMTP, execute o backend com `pet_saude_backend.development_settings`. Esse modo usa SQLite e e-mail no console: o cadastro cria uma conta inativa e imprime no terminal do Django a mensagem com o link de confirmação. Abra esse link no navegador antes de entrar. Ele não envia e-mail real e não deve ser usado em produção.
+
+Na pasta `backend/`, crie `.env` a partir de `.env.example` somente se ainda não existir. Para o login Google, preencha `GOOGLE_CLIENT_ID` com o ID de cliente OAuth do tipo Web. No Google Cloud, autorize `http://localhost:3000` como origem JavaScript. Não coloque um client secret no frontend.
+
+Na pasta `frontend/`, crie `.env.local` a partir de `.env.example` somente se ainda não existir. Preencha `NEXT_PUBLIC_GOOGLE_CLIENT_ID` com o mesmo Client ID Web usado no backend. Reinicie `npm run dev` depois de editar essa variável, pois variáveis `NEXT_PUBLIC_*` são incorporadas ao bundle do frontend.
+
+Para usar envio real de confirmação, configure no backend `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_SSL`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` e `DEFAULT_FROM_EMAIL` com os dados do provedor. Use credenciais de aplicativo quando exigidas pelo provedor, confirme o remetente e escolha apenas um modo de segurança: SSL para a porta 465 ou STARTTLS para a porta 587, conforme as instruções do serviço. Nunca coloque credenciais no frontend ou no Git.
+
+Se o Client ID do frontend estiver ausente, a página agora informa que o login Google está desconfigurado. Se o Client ID do backend estiver ausente, a API responde com configuração não disponível. Falhas temporárias de rede durante a validação retornam uma mensagem de nova tentativa e registram no log do backend apenas o tipo da exceção, sem token ou conteúdo da requisição.
+
 ## Referências técnicas
 
 - [Versões suportadas do Django](https://www.djangoproject.com/download/): requisitos preparados para a série 5.2 LTS. A atualização ainda precisa ser instalada e testada neste ambiente.

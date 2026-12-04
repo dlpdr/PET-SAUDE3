@@ -134,6 +134,22 @@ class AccountEmailTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['username'], 'different-name')
 
+    @override_settings(GOOGLE_CLIENT_ID='')
+    def test_google_login_reports_missing_server_configuration(self):
+        response = self.client.post('/api/auth/google/', {'id_token': 'test'})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data['detail'], 'Login Google não configurado.')
+
+    @override_settings(GOOGLE_CLIENT_ID='test-client')
+    @patch('accounts.views.id_token.verify_oauth2_token')
+    def test_google_transport_failure_returns_safe_temporary_error(self, verify):
+        from google.auth.exceptions import TransportError
+        verify.side_effect = TransportError('sensitive transport detail')
+        response = self.client.post('/api/auth/google/', {'id_token': 'test'})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data['detail'], 'Não foi possível validar o login com o Google agora. Tente novamente.')
+        self.assertNotIn('sensitive transport detail', str(response.data))
+
     @override_settings(GOOGLE_CLIENT_ID='test-client')
     @patch('accounts.views.id_token.verify_oauth2_token')
     def test_google_subject_reuse_and_inactive_account(self, verify):

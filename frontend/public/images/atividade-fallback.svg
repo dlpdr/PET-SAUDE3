@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Paisagem do Sertão do São Francisco</title>
+  <desc id="desc">Sol nascente sobre a paisagem verde e dourada do sertão.</desc>
+  <rect width="1200" height="700" fill="#EDF5EC"/>
+  <circle cx="920" cy="180" r="105" fill="#DF9E12" opacity=".9"/>
+  <path d="M0 490Q220 385 430 470T850 455T1200 420V700H0Z" fill="#9DBB83"/>
+  <path d="M0 560Q230 455 470 550T900 500T1200 520V700H0Z" fill="#5B8D45"/>
+  <path d="M0 620Q260 530 500 610T950 575T1200 595V700H0Z" fill="#2F6F27"/>
+  <g fill="none" stroke="#23561D" stroke-linecap="round" stroke-width="24">
+    <path d="M210 600V430m0 55q-75 0-75-60m75 30q75 0 75-65"/>
+    <path d="M1040 590V390m0 70q-80 0-80-70m80 35q70 0 70-70"/>
+  </g>
+  <path d="M0 0h1200v14H0z" fill="#1D3A8A" opacity=".7"/>
+</svg>

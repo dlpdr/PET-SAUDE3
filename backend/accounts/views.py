@@ -1,3 +1,4 @@
+import logging
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from .models import User
@@ -26,8 +27,11 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
+from google.auth.exceptions import TransportError
 from .permissions import IsAdminRole
 from .serializers import MonitorSerializer
+
+logger = logging.getLogger(__name__)
 
 class MonitorListCreateView(generics.ListCreateAPIView):
     serializer_class = MonitorSerializer
@@ -108,7 +112,11 @@ class GoogleLoginView(APIView):
                 'role': user.role,
             })
         except ValueError:
-            return Response({'error': 'Invalid token'}, status=400)
+            return Response({'detail': 'O token do Google é inválido ou expirou.'}, status=400)
+        except TransportError as error:
+            # Record only the exception type. Transport exception text may include request details.
+            logger.error('Falha de comunicação com a validação do Google. tipo=%s', type(error).__name__)
+            return Response({'detail': 'Não foi possível validar o login com o Google agora. Tente novamente.'}, status=503)
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
