@@ -160,3 +160,23 @@ class AccountEmailTests(APITestCase):
         self.assertEqual(User.objects.filter(google_subject='google-subject').count(), 1)
         User.objects.filter(google_subject='google-subject').update(is_active=False)
         self.assertEqual(self.client.post('/api/auth/google/', {'id_token': 'test'}).status_code, 403)
+
+    @override_settings(
+        DEBUG=False,
+        RESEND_API_KEY='re_test_key',
+        EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend',
+        DEFAULT_FROM_EMAIL='PET-Saúde GT 03 <onboarding@resend.dev>',
+    )
+    @patch('accounts.mail.requests.post')
+    def test_resend_delivery_succeeds_and_handles_failure(self, post_mock):
+        from accounts.mail import deliver
+
+        post_mock.return_value.status_code = 200
+        self.assertTrue(deliver('Assunto', 'Corpo', 'dest@example.com'))
+        post_mock.assert_called_once()
+        _, kwargs = post_mock.call_args
+        self.assertEqual(kwargs['headers']['Authorization'], 'Bearer re_test_key')
+        self.assertEqual(kwargs['json']['to'], ['dest@example.com'])
+
+        post_mock.return_value.status_code = 403
+        self.assertFalse(deliver('Assunto', 'Corpo', 'dest@example.com'))

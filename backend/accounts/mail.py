@@ -2,6 +2,7 @@ import hashlib
 import logging
 import secrets
 from datetime import timedelta
+import requests
 from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
@@ -16,9 +17,40 @@ class MailUnavailable(APIException):
     default_detail = 'Não foi possível enviar o e-mail. Tente novamente mais tarde.'
 
 
+def _deliver_via_resend(subject, body, recipient, api_key):
+    api_url = getattr(settings, 'RESEND_API_URL', 'https://api.resend.com/emails')
+    response = requests.post(
+        api_url,
+        headers={
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json',
+        },
+        json={
+            'from': settings.DEFAULT_FROM_EMAIL,
+            'to': [recipient],
+            'subject': subject,
+            'text': body,
+        },
+        timeout=getattr(settings, 'EMAIL_TIMEOUT', 15),
+    )
+    if 200 <= response.status_code < 300:
+        return True
+    logger.error('Falha no envio de e-mail via Resend. status=%s', response.status_code)
+    return False
+
+
 def deliver(subject, body, recipient):
     if not recipient:
         return False
+    resend_api_key = getattr(settings, 'RESEND_API_KEY', '')
+    if resend_api_key and settings.EMAIL_BACKEND != 'django.core.mail.backends.locmem.EmailBackend':
+        try:
+            return _deliver_via_resend(subject, body, recipient, resend_api_key)
+        except Exception as error:
+            # Keep the diagnostic useful without logging credentials or message contents.
+            logger.error('Falha no envio de e-mail via Resend. tipo=%s', type(error).__name__)
+            return False
+
     # Never report a console/dummy delivery as success in production.
     if not settings.DEBUG and settings.EMAIL_BACKEND in (
         'django.core.mail.backends.console.EmailBackend', 'django.core.mail.backends.dummy.EmailBackend',

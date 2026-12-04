@@ -168,20 +168,24 @@ else:
     CORS_ALLOWED_ORIGINS = [o.strip().rstrip('/') for o in cors_origins_raw.split(',') if o.strip()]
 
 # ─── E-MAIL ───────────────────────────────────────────────────
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '').strip()
+RESEND_API_URL = os.environ.get('RESEND_API_URL', 'https://api.resend.com/emails').strip()
+EMAIL_TIMEOUT = 15
+
 if os.environ.get('EMAIL_HOST'):
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
     EMAIL_HOST = os.environ.get('EMAIL_HOST')
     EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 465))
     EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'True').lower() == 'true'
     EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'False').lower() == 'true'
-    EMAIL_TIMEOUT = 15
     EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
     EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
     DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'PET-Saúde GT 03 <noreply@petsaude.com.br>')
 else:
-    # Sem configuração de e-mail: apenas imprime no console (desenvolvimento)
+    # Sem SMTP: usa Resend HTTP API se RESEND_API_KEY estiver definida, ou console em desenvolvimento
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'PET-Saúde GT 03 <noreply@localhost>')
+    default_sender = 'PET-Saúde GT 03 <onboarding@resend.dev>' if RESEND_API_KEY else 'PET-Saúde GT 03 <noreply@localhost>'
+    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', default_sender)
 
 # ─── GOOGLE OAUTH E REDIRECIONAMENTOS ─────────────────────────
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
