@@ -10,6 +10,7 @@ export interface PublicationAuthor {
   first_name: string;
   last_name: string;
   role?: string;
+  foto_perfil?: string | null;
 }
 
 export interface PublicationSummary {

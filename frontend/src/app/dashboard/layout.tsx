@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import Cookies from "js-cookie";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { getMediaUrl } from "@/lib/api";
 import BrandLockup from "@/components/BrandLockup";
 
 export default function DashboardLayout({
@@ -202,9 +203,15 @@ export default function DashboardLayout({
               <p className="text-sm font-bold text-slate-900">{displayName}</p>
               <p className="text-xs text-slate-500">{isAdmin ? "Coordenador • GT 03" : "Monitor • GT 03"}</p>
             </div>
-            <div className={`h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center font-bold shadow-sm ${isAdmin ? "bg-gradient-to-tr from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white" : "bg-gradient-to-tr from-[var(--color-brand-orange)] to-[var(--color-brand-yellow)] text-slate-900"}`}>
-              {initials}
-            </div>
+            {getMediaUrl(user?.foto_perfil) ? (
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-full overflow-hidden relative border-2 border-[var(--color-brand-green)]/40 shadow-sm shrink-0">
+                <Image unoptimized src={getMediaUrl(user?.foto_perfil) || ""} alt={displayName} fill className="object-cover" />
+              </div>
+            ) : (
+              <div className={`h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center font-bold shadow-sm ${isAdmin ? "bg-gradient-to-tr from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white" : "bg-gradient-to-tr from-[var(--color-brand-orange)] to-[var(--color-brand-yellow)] text-slate-900"}`}>
+                {initials}
+              </div>
+            )}
           </div>
         </header>
 

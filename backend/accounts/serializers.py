@@ -20,7 +20,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'foto_perfil']
         read_only_fields = ['role']
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -83,18 +83,29 @@ class ChangePasswordSerializer(serializers.Serializer):
 class AdminUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active']
-        read_only_fields = ['id', 'username', 'email', 'first_name', 'last_name', 'is_active']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active', 'foto_perfil']
+        read_only_fields = ['id', 'username', 'email', 'first_name', 'last_name', 'is_active', 'foto_perfil']
 
 
 class CurrentUserSerializer(serializers.ModelSerializer):
     has_usable_password = serializers.SerializerMethodField()
+    remover_foto_perfil = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active', 'date_joined', 'has_usable_password']
+        fields = [
+            'id', 'username', 'email', 'first_name', 'last_name', 'role',
+            'is_active', 'date_joined', 'has_usable_password', 'foto_perfil', 'remover_foto_perfil',
+        ]
         read_only_fields = ['id', 'username', 'email', 'role', 'is_active', 'date_joined', 'has_usable_password']
 
     def get_has_usable_password(self, obj):
         return obj.has_usable_password()
+
+    def update(self, instance, validated_data):
+        remover_foto = validated_data.pop('remover_foto_perfil', False)
+        if remover_foto and instance.foto_perfil:
+            instance.foto_perfil.delete(save=False)
+            instance.foto_perfil = None
+        return super().update(instance, validated_data)
 

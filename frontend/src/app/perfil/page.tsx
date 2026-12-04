@@ -14,8 +14,11 @@ import {
   ArrowRight,
   LayoutDashboard,
   BookOpen,
+  Camera,
+  Trash2,
 } from "lucide-react";
-import api, { getApiErrorMessage } from "@/lib/api";
+import Image from "next/image";
+import api, { getApiErrorMessage, getMediaUrl } from "@/lib/api";
 import { useRequireAuth, type AuthUser } from "@/hooks/useRequireAuth";
 import Cookies from "js-cookie";
 import Link from "next/link";
@@ -58,6 +61,8 @@ export default function PerfilPage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [photoFeedback, setPhotoFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [profileFeedback, setProfileFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   // Password edit state
@@ -93,6 +98,47 @@ export default function PerfilPage() {
       isMounted = false;
     };
   }, [isCheckingAuth, authUser]);
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.currentTarget.value = "";
+    if (!file) return;
+    setPhotoFeedback(null);
+    setIsUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append("foto_perfil", file);
+      const { data } = await api.patch<AuthUser>("/auth/me/", formData, {
+        headers: { "Content-Type": undefined },
+      });
+      setActivity((prev) => (prev ? { ...prev, user: { ...prev.user, ...data } } : prev));
+      setPhotoFeedback({ type: "success", message: "Foto de perfil atualizada!" });
+    } catch (error: unknown) {
+      setPhotoFeedback({
+        type: "error",
+        message: getApiErrorMessage(error, "Não foi possível enviar a foto de perfil."),
+      });
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setPhotoFeedback(null);
+    setIsUploadingPhoto(true);
+    try {
+      const { data } = await api.patch<AuthUser>("/auth/me/", { remover_foto_perfil: true });
+      setActivity((prev) => (prev ? { ...prev, user: { ...prev.user, ...data } } : prev));
+      setPhotoFeedback({ type: "success", message: "Foto de perfil removida." });
+    } catch (error: unknown) {
+      setPhotoFeedback({
+        type: "error",
+        message: getApiErrorMessage(error, "Não foi possível remover a foto."),
+      });
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,6 +215,7 @@ export default function PerfilPage() {
   }
 
   const profile = activity?.user || authUser;
+  const profilePhotoUrl = getMediaUrl(profile?.foto_perfil);
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ").trim() || profile?.username || "Usuário";
   const initials =
     [profile?.first_name?.[0], profile?.last_name?.[0]].filter(Boolean).join("").toUpperCase() ||
@@ -192,8 +239,30 @@ export default function PerfilPage() {
         <div className="h-1.5 w-full brand-ribbon" />
         <div className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-tr from-[var(--color-brand-blue-dark)] via-[var(--color-brand-blue-royal)] to-[var(--color-brand-green)] text-white flex items-center justify-center text-xl sm:text-2xl font-extrabold shadow-md shrink-0">
-              {initials}
+            <div className="relative shrink-0">
+              {profilePhotoUrl ? (
+                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl overflow-hidden relative border-2 border-[var(--color-brand-green)]/30 shadow-md">
+                  <Image unoptimized src={profilePhotoUrl} alt={fullName} fill className="object-cover" />
+                </div>
+              ) : (
+                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-tr from-[var(--color-brand-blue-dark)] via-[var(--color-brand-blue-royal)] to-[var(--color-brand-green)] text-white flex items-center justify-center text-xl sm:text-2xl font-extrabold shadow-md">
+                  {initials}
+                </div>
+              )}
+              <label
+                className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-white border border-slate-200 shadow-md flex items-center justify-center text-[var(--color-brand-blue-dark)] hover:bg-[var(--color-brand-green)] hover:text-white hover:border-transparent cursor-pointer transition-colors"
+                title="Alterar foto de perfil"
+                aria-label="Alterar foto de perfil"
+              >
+                {isUploadingPhoto ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={isUploadingPhoto}
+                  onChange={handlePhotoChange}
+                  className="sr-only"
+                />
+              </label>
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -210,6 +279,33 @@ export default function PerfilPage() {
               <p className="text-sm text-slate-500 truncate">
                 @{profile?.username} {profile?.email ? `• ${profile.email}` : ""}
               </p>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <label className="text-xs font-semibold text-[var(--color-brand-blue-royal)] hover:underline cursor-pointer">
+                  {isUploadingPhoto ? "Enviando foto..." : profilePhotoUrl ? "Trocar foto" : "Adicionar foto de perfil"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={isUploadingPhoto}
+                    onChange={handlePhotoChange}
+                    className="sr-only"
+                  />
+                </label>
+                {profilePhotoUrl && (
+                  <button
+                    type="button"
+                    disabled={isUploadingPhoto}
+                    onClick={handleRemovePhoto}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-700 disabled:opacity-50"
+                  >
+                    <Trash2 size={12} /> Remover foto
+                  </button>
+                )}
+              </div>
+              {photoFeedback && (
+                <p className={`mt-1.5 text-xs font-semibold ${photoFeedback.type === "success" ? "text-green-700" : "text-red-600"}`}>
+                  {photoFeedback.message}
+                </p>
+              )}
             </div>
           </div>
 

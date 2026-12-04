@@ -7,7 +7,7 @@ User = get_user_model()
 class UserSimpleSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'first_name', 'last_name', 'role']
+        fields = ['id', 'first_name', 'last_name', 'role', 'foto_perfil']
 
 class CommentSerializer(serializers.ModelSerializer):
     autor = UserSimpleSerializer(read_only=True)

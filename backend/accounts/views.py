@@ -158,9 +158,13 @@ class UserListView(generics.ListAPIView):
     queryset = User.objects.all().order_by('first_name', 'id')
 
 
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+
+
 class CurrentUserView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = CurrentUserSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_object(self):
         return self.request.user

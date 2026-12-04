@@ -14,6 +14,7 @@ export type AuthUser = {
   role: string;
   date_joined?: string;
   has_usable_password?: boolean;
+  foto_perfil?: string | null;
 };
 
 export function useRequireAuth(requiredRoles?: string | string[]) {

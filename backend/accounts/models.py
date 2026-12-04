@@ -12,6 +12,7 @@ class User(AbstractUser):
         ('admin', 'Admin'),
     )
     role = models.CharField(max_length=30, choices=ROLE_CHOICES, default='visitante_registrado')
+    foto_perfil = models.ImageField(upload_to='avatars/', null=True, blank=True)
     google_subject = models.CharField(max_length=255, unique=True, null=True, blank=True)
     criado_por = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='usuarios_criados')
 

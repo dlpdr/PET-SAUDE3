@@ -239,3 +239,30 @@ class AccountEmailTests(APITestCase):
         user.refresh_from_db()
         self.assertEqual(user.first_name, 'Ana Maria')
         self.assertEqual(user.role, 'visitante_registrado')
+
+    def test_current_user_can_upload_and_remove_profile_photo(self):
+        import tempfile
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        user = User.objects.create_user(
+            username='fotouser', email='foto@example.com', password='ValidPassword!2026',
+            role='visitante_registrado', is_active=True
+        )
+        self.client.force_authenticate(user=user)
+
+        buf = BytesIO()
+        Image.new('RGB', (40, 40), color='green').save(buf, format='PNG')
+        buf.seek(0)
+        avatar = SimpleUploadedFile('avatar.png', buf.read(), content_type='image/png')
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                upload_resp = self.client.patch('/api/auth/me/', {'foto_perfil': avatar}, format='multipart')
+                self.assertEqual(upload_resp.status_code, 200)
+                self.assertTrue(bool(upload_resp.data['foto_perfil']))
+
+                remove_resp = self.client.patch('/api/auth/me/', {'remover_foto_perfil': True})
+                self.assertEqual(remove_resp.status_code, 200)
+                self.assertIsNone(remove_resp.data['foto_perfil'])

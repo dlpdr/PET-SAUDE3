@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, Calendar, User, Share2, Download, Tag, Heart, MessageCircle, Send, Loader2, AlertCircle, Image as ImageLucide } from "lucide-react";
+import { ArrowLeft, Calendar, User, Share2, Download, Tag, Heart, MessageCircle, Send, Loader2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -10,6 +10,8 @@ import api, { getMediaUrl, getApiErrorStatus, getApiErrorMessage } from "@/lib/a
 import Cookies from "js-cookie";
 import Image from "next/image";
 import type { PublicationDetail, PublicationComment } from "@/lib/types";
+import ImageCarousel, { type CarouselImageItem } from "@/components/ImageCarousel";
+import PublicationBody from "@/components/PublicationBody";
 
 export default function PublicacaoDetalhe() {
   const params = useParams();
@@ -199,8 +201,24 @@ export default function PublicacaoDetalhe() {
   }
 
   const capaUrl = (post.imagem_capa ? getMediaUrl(post.imagem_capa) : null) || (post.imagens?.[0]?.imagem ? getMediaUrl(post.imagens[0].imagem) : null) || getDefaultImage(post.categoria);
-  const autorNome = post.autor ? `${post.autor.first_name} ${post.autor.last_name}` : "Autor desconhecido";
+  const autorNome = post.autor ? `${post.autor.first_name} ${post.autor.last_name}`.trim() || "Autor" : "Autor desconhecido";
+  const autorFotoUrl = getMediaUrl(post.autor?.foto_perfil);
   const imagensGaleria = post.imagens || [];
+  const toCarouselItems = (items: typeof imagensGaleria): CarouselImageItem[] =>
+    items
+      .map((img, idx): CarouselImageItem | null => {
+        const src = getMediaUrl(img.imagem);
+        if (!src) return null;
+        return {
+          src,
+          alt: img.descricao_acessivel || `${post.titulo} - Foto ${idx + 1}`,
+          caption: img.descricao_acessivel && img.descricao_acessivel !== "Imagem de capa" ? img.descricao_acessivel : undefined,
+        };
+      })
+      .filter((item): item is CarouselImageItem => item !== null);
+
+  const extraImages = toCarouselItems(imagensGaleria.slice(1));
+  const carouselImages = toCarouselItems(imagensGaleria);
 
   return (
     <div className="flex flex-col items-center w-full min-h-screen bg-white">
@@ -240,7 +258,13 @@ export default function PublicacaoDetalhe() {
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="flex flex-wrap items-center gap-6 text-white/80 text-sm">
               <div className="flex items-center gap-2">
-                <User size={16} />
+                {autorFotoUrl ? (
+                  <div className="h-6 w-6 rounded-full overflow-hidden relative border border-white/40 shrink-0">
+                    <Image unoptimized src={autorFotoUrl} alt={autorNome} fill className="object-cover" />
+                  </div>
+                ) : (
+                  <User size={16} />
+                )}
                 <span>{autorNome}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -279,57 +303,18 @@ export default function PublicacaoDetalhe() {
 
       <section className="w-full max-w-4xl mx-auto px-6 py-12 flex flex-col md:flex-row gap-12">
         
-        <div className="flex-1">
-          <motion.div 
-            className="text-slate-800 text-lg md:text-xl leading-loose font-serif whitespace-pre-wrap
-                       [&>h2]:text-3xl [&>h2]:font-bold [&>h2]:text-slate-900 [&>h2]:mt-12 [&>h2]:mb-6 [&>h2]:font-sans [&>h2]:tracking-tight
-                       [&>h3]:text-2xl [&>h3]:font-bold [&>h3]:text-slate-900 [&>h3]:mt-10 [&>h3]:mb-4 [&>h3]:font-sans
-                       [&>p]:mb-6
-                       [&>blockquote]:border-l-4 [&>blockquote]:border-[var(--color-brand-blue-light)] [&>blockquote]:pl-6 [&>blockquote]:italic [&>blockquote]:text-slate-600 [&>blockquote]:my-8 [&>blockquote]:bg-slate-50 [&>blockquote]:py-4 [&>blockquote]:pr-4 [&>blockquote]:rounded-r-xl"
+        <div className="flex-1 min-w-0">
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            {post.texto}
+            <PublicationBody text={post.texto} images={extraImages} />
           </motion.div>
 
-          {post.imagens?.length > 1 && (
-            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {post.imagens.slice(1).map((imagem) => {
-                const src = getMediaUrl(imagem.imagem);
-                return src ? (
-                  <figure key={imagem.id} className="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1">
-                    <div className="overflow-hidden">
-                      <Image unoptimized width={800} height={600} src={src} alt={imagem.descricao_acessivel || post.titulo} className="h-64 w-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                    </div>
-                    {imagem.descricao_acessivel && <figcaption className="px-5 py-4 text-sm text-slate-600 bg-white font-sans">{imagem.descricao_acessivel}</figcaption>}
-                  </figure>
-                ) : null;
-              })}
-            </div>
-          )}
-
-          {/* Galeria de Fotos Extras */}
-          {imagensGaleria.length > 0 && (
-            <div className="mt-12 mb-8">
-              <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                <ImageLucide size={24} className="text-[var(--color-brand-blue-light)]" />
-                Galeria de Fotos
-              </h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {imagensGaleria.map((img, idx) => {
-                  const mediaUrl = getMediaUrl(img.imagem);
-                  return (
-                    <div key={idx} className="relative aspect-square rounded-xl overflow-hidden group bg-slate-100 cursor-pointer" onClick={() => mediaUrl && window.open(mediaUrl, '_blank')}>
-                      <Image unoptimized src={mediaUrl || ''} alt={img.descricao_acessivel || `Foto ${idx + 1}`} fill className="object-cover transition-transform duration-500 group-hover:scale-110" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                        {img.descricao_acessivel && <p className="text-white text-xs font-medium line-clamp-2">{img.descricao_acessivel}</p>}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+          {/* Galeria Interativa (Roleta de Imagens) */}
+          {carouselImages.length > 0 && (
+            <ImageCarousel images={carouselImages} title="Galeria de Fotos" />
           )}
 
           {/* Seção de Comentários */}
@@ -358,11 +343,19 @@ export default function PublicacaoDetalhe() {
 
             {/* Lista de Comentários */}
             <div className="flex flex-col gap-6">
-              {comentarios.length > 0 ? comentarios.map((comment) => (
+              {comentarios.length > 0 ? comentarios.map((comment) => {
+                const commentAvatar = getMediaUrl(comment.autor?.foto_perfil);
+                return (
                 <div key={comment.id} className="flex gap-4">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-100 to-orange-100 flex items-center justify-center font-bold text-slate-600 flex-shrink-0">
-                    {comment.autor?.first_name?.charAt(0) || '?'}
-                  </div>
+                  {commentAvatar ? (
+                    <div className="h-10 w-10 rounded-full overflow-hidden relative border border-slate-200 flex-shrink-0">
+                      <Image unoptimized src={commentAvatar} alt={comment.autor?.first_name || "Usuário"} fill className="object-cover" />
+                    </div>
+                  ) : (
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-100 to-orange-100 flex items-center justify-center font-bold text-slate-600 flex-shrink-0">
+                      {comment.autor?.first_name?.charAt(0) || '?'}
+                    </div>
+                  )}
                   <div className="flex-1 bg-slate-50 p-4 rounded-2xl rounded-tl-none border border-slate-100">
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-bold text-slate-800 text-sm">{comment.autor ? `${comment.autor.first_name} ${comment.autor.last_name}` : 'Usuário'}</span>
@@ -371,7 +364,8 @@ export default function PublicacaoDetalhe() {
                     <p className="text-slate-600 text-sm leading-relaxed">{comment.texto}</p>
                   </div>
                 </div>
-              )) : (
+                );
+              }) : (
                 <p className="text-slate-500 text-sm">Nenhum comentário ainda. Seja o primeiro a comentar!</p>
               )}
             </div>
