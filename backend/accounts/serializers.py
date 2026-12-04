@@ -86,3 +86,15 @@ class AdminUserSerializer(serializers.ModelSerializer):
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active']
         read_only_fields = ['id', 'username', 'email', 'first_name', 'last_name', 'is_active']
 
+
+class CurrentUserSerializer(serializers.ModelSerializer):
+    has_usable_password = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active', 'date_joined', 'has_usable_password']
+        read_only_fields = ['id', 'username', 'email', 'role', 'is_active', 'date_joined', 'has_usable_password']
+
+    def get_has_usable_password(self, obj):
+        return obj.has_usable_password()
+

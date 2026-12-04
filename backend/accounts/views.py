@@ -148,7 +148,7 @@ class ChangePasswordView(generics.UpdateAPIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-from .serializers import AdminUserSerializer
+from .serializers import AdminUserSerializer, CurrentUserSerializer
 from rest_framework.exceptions import ValidationError
 
 
@@ -158,12 +158,64 @@ class UserListView(generics.ListAPIView):
     queryset = User.objects.all().order_by('first_name', 'id')
 
 
-class CurrentUserView(generics.RetrieveAPIView):
+class CurrentUserView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
-    serializer_class = AdminUserSerializer
+    serializer_class = CurrentUserSerializer
 
     def get_object(self):
         return self.request.user
+
+
+class CurrentUserActivityView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from publications.models import Comment, Like
+
+        user = request.user
+        comments_qs = (
+            Comment.objects.filter(autor=user, ativo=True, publicacao__status='publicado')
+            .select_related('publicacao')
+            .order_by('-criado_em')
+        )
+        likes_qs = (
+            Like.objects.filter(usuario=user, publicacao__status='publicado')
+            .select_related('publicacao')
+            .order_by('-criado_em')
+        )
+
+        recent_comments = [
+            {
+                'id': comment.id,
+                'texto': comment.texto,
+                'criado_em': comment.criado_em,
+                'publication_id': comment.publicacao_id,
+                'publication_titulo': comment.publicacao.titulo,
+                'publication_categoria': comment.publicacao.categoria,
+            }
+            for comment in comments_qs[:20]
+        ]
+
+        liked_publications = [
+            {
+                'id': like.publicacao_id,
+                'titulo': like.publicacao.titulo,
+                'categoria': like.publicacao.categoria,
+                'data_publicacao': like.publicacao.data_publicacao,
+                'curtido_em': like.criado_em,
+            }
+            for like in likes_qs[:20]
+        ]
+
+        return Response({
+            'user': CurrentUserSerializer(user).data,
+            'stats': {
+                'comments_count': comments_qs.count(),
+                'likes_count': likes_qs.count(),
+            },
+            'recent_comments': recent_comments,
+            'liked_publications': liked_publications,
+        })
 
 
 class UserDetailView(generics.RetrieveUpdateDestroyAPIView):

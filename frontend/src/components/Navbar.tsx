@@ -35,8 +35,10 @@ export default function Navbar() {
   const getDashboardLink = () => {
     if (role === "admin") return "/dashboard/admin";
     if (role === "monitor") return "/dashboard/monitor";
-    return "/publicacoes"; // visitante
+    return "/perfil"; // visitante registrado -> Meu Painel
   };
+
+  const dashboardLabel = role === "admin" || role === "monitor" ? "Painel" : "Meu Painel";
 
   const desktopLinkClass = (active: boolean) =>
     `transition-all ${
@@ -74,7 +76,7 @@ export default function Navbar() {
                 href={getDashboardLink()} 
                 className="flex items-center gap-2 text-sm font-semibold bg-white text-[var(--color-brand-blue-dark)] px-5 py-2.5 rounded-full hover:bg-gradient-to-r hover:from-[var(--color-brand-blue-dark)] hover:to-[var(--color-brand-green)] hover:text-white border border-[var(--color-brand-green)]/30 hover:border-transparent transition-all shadow-sm hover:shadow-md active:scale-95"
               >
-                <LayoutDashboard size={16} /> Painel
+                <LayoutDashboard size={16} /> {dashboardLabel}
               </Link>
               <button 
                 type="button"
@@ -126,15 +128,17 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(false)}
                 className="min-h-[44px] flex items-center justify-center gap-2 text-sm font-semibold bg-gradient-to-r from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white px-4 rounded-xl shadow-sm"
               >
-                <LayoutDashboard size={16} /> Acessar Painel
+                <LayoutDashboard size={16} /> {role === "admin" || role === "monitor" ? "Acessar Painel" : "Meu Painel"}
               </Link>
-              <Link
-                href="/perfil"
-                onClick={() => setMenuOpen(false)}
-                className="min-h-[44px] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--color-brand-blue-dark)] bg-white border border-slate-200 px-4 rounded-xl hover:bg-slate-50"
-              >
-                <KeyRound size={16} /> Mudar Senha
-              </Link>
+              {(role === "admin" || role === "monitor") && (
+                <Link
+                  href="/perfil"
+                  onClick={() => setMenuOpen(false)}
+                  className="min-h-[44px] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--color-brand-blue-dark)] bg-white border border-slate-200 px-4 rounded-xl hover:bg-slate-50"
+                >
+                  <KeyRound size={16} /> Meu Perfil
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}

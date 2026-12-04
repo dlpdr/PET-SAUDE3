@@ -5,11 +5,20 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import api from '@/lib/api';
 
-type User = { role: string };
+export type AuthUser = {
+  id?: number;
+  username?: string;
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  role: string;
+  date_joined?: string;
+  has_usable_password?: boolean;
+};
 
 export function useRequireAuth(requiredRoles?: string | string[]) {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const allowedRolesKey = requiredRoles
     ? (Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles]).join("|")
@@ -26,7 +35,7 @@ export function useRequireAuth(requiredRoles?: string | string[]) {
 
     const allowedRoles = allowedRolesKey ? allowedRolesKey.split("|") : null;
 
-    api.get<User>('/auth/me/').then(({ data }) => {
+    api.get<AuthUser>('/auth/me/').then(({ data }) => {
       if (!isMounted) return;
       if (allowedRoles && !allowedRoles.includes(data.role)) {
         router.replace('/');

@@ -24,6 +24,14 @@ export default function DashboardLayout({
   const { user, isLoading: isCheckingAuth } = useRequireAuth(requiresAdminRoute ? "admin" : ["monitor", "admin"]);
 
   const isAdmin = user?.role === "admin";
+  const displayName =
+    [user?.first_name, user?.last_name].filter(Boolean).join(" ").trim() ||
+    user?.username ||
+    (isAdmin ? "Admin Oficial" : "Sua Conta");
+  const initials =
+    [user?.first_name?.[0], user?.last_name?.[0]].filter(Boolean).join("").toUpperCase() ||
+    user?.username?.slice(0, 2).toUpperCase() ||
+    (isAdmin ? "AD" : "M");
 
   const handleLogout = () => {
     setMobileMenuOpen(false);
@@ -109,7 +117,7 @@ export default function DashboardLayout({
           className="min-h-[44px] w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"
         >
           <Users size={18} />
-          <span className="font-medium text-sm">Mudar Senha</span>
+          <span className="font-medium text-sm">Meu Perfil</span>
         </Link>
         <button
           type="button"
@@ -191,11 +199,11 @@ export default function DashboardLayout({
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="text-right hidden sm:block">
-              <p className="text-sm font-bold text-slate-900">{isAdmin ? "Admin Oficial" : "Sua Conta"}</p>
+              <p className="text-sm font-bold text-slate-900">{displayName}</p>
               <p className="text-xs text-slate-500">{isAdmin ? "Coordenador • GT 03" : "Monitor • GT 03"}</p>
             </div>
             <div className={`h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center font-bold shadow-sm ${isAdmin ? "bg-gradient-to-tr from-[var(--color-brand-blue-dark)] to-[var(--color-brand-green)] text-white" : "bg-gradient-to-tr from-[var(--color-brand-orange)] to-[var(--color-brand-yellow)] text-slate-900"}`}>
-              {isAdmin ? "AD" : "M"}
+              {initials}
             </div>
           </div>
         </header>

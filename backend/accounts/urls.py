@@ -4,7 +4,7 @@ from .views import RegisterView, MonitorListCreateView, GoogleLoginView, ChangeP
 from .serializers import CustomTokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .token_views import ConfirmEmailView, ResendConfirmationView, RequestPasswordResetView, ResetPasswordView, AccountThrottle
-from .views import CurrentUserView
+from .views import CurrentUserView, CurrentUserActivityView
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
@@ -12,6 +12,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 
 urlpatterns = [
     path('me/', CurrentUserView.as_view(), name='current_user'),
+    path('me/activity/', CurrentUserActivityView.as_view(), name='current_user_activity'),
     path('confirm-email/', ConfirmEmailView.as_view(), name='confirm_email'),
     path('resend-confirmation/', ResendConfirmationView.as_view(), name='resend_confirmation'),
     path('request-password-reset/', RequestPasswordResetView.as_view(), name='request_password_reset'),

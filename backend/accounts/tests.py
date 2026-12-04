@@ -203,3 +203,39 @@ class AccountEmailTests(APITestCase):
 
         post_mock.return_value.json.side_effect = ValueError('not json')
         self.assertFalse(deliver('Assunto', 'Corpo', 'qualquer@gmail.com'))
+
+    def test_current_user_activity_and_profile_update(self):
+        from publications.models import Publication, Comment, Like
+
+        user = User.objects.create_user(
+            username='visitante1', email='visitante1@example.com', password='ValidPassword!2026',
+            first_name='Ana', last_name='Silva', role='visitante_registrado', is_active=True
+        )
+        author = User.objects.create_user(
+            username='monitor1', email='monitor1@example.com', password='ValidPassword!2026',
+            role='monitor', is_active=True
+        )
+        pub_public = Publication.objects.create(
+            titulo='Ação na UBS', texto='Conteúdo', autor=author, status='publicado', categoria='Ação Comunitária'
+        )
+        pub_draft = Publication.objects.create(
+            titulo='Rascunho Interno', texto='Privado', autor=author, status='rascunho', categoria='Artigo Acadêmico'
+        )
+        Comment.objects.create(publicacao=pub_public, autor=user, texto='Muito bom!')
+        Comment.objects.create(publicacao=pub_draft, autor=user, texto='Não deve aparecer')
+        Like.objects.create(publicacao=pub_public, usuario=user)
+
+        self.client.force_authenticate(user=user)
+        response = self.client.get('/api/auth/me/activity/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['stats']['comments_count'], 1)
+        self.assertEqual(response.data['stats']['likes_count'], 1)
+        self.assertEqual(response.data['recent_comments'][0]['publication_titulo'], 'Ação na UBS')
+        self.assertEqual(response.data['liked_publications'][0]['titulo'], 'Ação na UBS')
+        self.assertTrue(response.data['user']['has_usable_password'])
+
+        patch_resp = self.client.patch('/api/auth/me/', {'first_name': 'Ana Maria', 'role': 'admin'})
+        self.assertEqual(patch_resp.status_code, 200)
+        user.refresh_from_db()
+        self.assertEqual(user.first_name, 'Ana Maria')
+        self.assertEqual(user.role, 'visitante_registrado')
