@@ -168,6 +168,8 @@ else:
     CORS_ALLOWED_ORIGINS = [o.strip().rstrip('/') for o in cors_origins_raw.split(',') if o.strip()]
 
 # ─── E-MAIL ───────────────────────────────────────────────────
+MAIL_WEBHOOK_URL = os.environ.get('MAIL_WEBHOOK_URL', '').strip()
+MAIL_WEBHOOK_SECRET = os.environ.get('MAIL_WEBHOOK_SECRET', '').strip()
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '').strip()
 RESEND_API_URL = os.environ.get('RESEND_API_URL', 'https://api.resend.com/emails').strip()
 EMAIL_TIMEOUT = 15

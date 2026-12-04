@@ -15,10 +15,10 @@ class Command(BaseCommand):
             issues.append('Defina DEBUG=False em produção.')
         if len(settings.SECRET_KEY) < 50 or settings.SECRET_KEY.startswith(('chave-insegura', 'sua_secret')):
             issues.append('Configure uma SECRET_KEY forte e privada.')
-        if getattr(settings, 'RESEND_API_KEY', ''):
+        if getattr(settings, 'MAIL_WEBHOOK_URL', '') or getattr(settings, 'RESEND_API_KEY', ''):
             pass
         elif settings.EMAIL_BACKEND != 'django.core.mail.backends.smtp.EmailBackend':
-            issues.append('Configure RESEND_API_KEY ou EMAIL_HOST com credenciais SMTP.')
+            issues.append('Configure MAIL_WEBHOOK_URL, RESEND_API_KEY ou EMAIL_HOST com credenciais SMTP.')
         elif not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD:
             issues.append('As credenciais SMTP estão incompletas.')
         if getattr(settings, 'EMAIL_USE_SSL', False) and getattr(settings, 'EMAIL_USE_TLS', False):

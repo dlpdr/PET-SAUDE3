@@ -180,3 +180,26 @@ class AccountEmailTests(APITestCase):
 
         post_mock.return_value.status_code = 403
         self.assertFalse(deliver('Assunto', 'Corpo', 'dest@example.com'))
+
+    @override_settings(
+        DEBUG=False,
+        MAIL_WEBHOOK_URL='https://script.google.com/macros/s/test/exec',
+        MAIL_WEBHOOK_SECRET='segredo-teste',
+        EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend',
+    )
+    @patch('accounts.mail.requests.post')
+    def test_webhook_delivery_succeeds_and_handles_failure(self, post_mock):
+        from accounts.mail import deliver
+
+        post_mock.return_value.status_code = 200
+        post_mock.return_value.json.return_value = {'ok': True}
+        self.assertTrue(deliver('Assunto', 'Corpo', 'qualquer@gmail.com'))
+        _, kwargs = post_mock.call_args
+        self.assertEqual(kwargs['json']['secret'], 'segredo-teste')
+        self.assertEqual(kwargs['json']['to'], 'qualquer@gmail.com')
+
+        post_mock.return_value.json.return_value = {'ok': False}
+        self.assertFalse(deliver('Assunto', 'Corpo', 'qualquer@gmail.com'))
+
+        post_mock.return_value.json.side_effect = ValueError('not json')
+        self.assertFalse(deliver('Assunto', 'Corpo', 'qualquer@gmail.com'))

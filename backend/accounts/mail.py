@@ -17,6 +17,29 @@ class MailUnavailable(APIException):
     default_detail = 'Não foi possível enviar o e-mail. Tente novamente mais tarde.'
 
 
+def _deliver_via_webhook(subject, body, recipient, webhook_url, webhook_secret):
+    response = requests.post(
+        webhook_url,
+        json={
+            'secret': webhook_secret,
+            'to': recipient,
+            'subject': subject,
+            'body': body,
+            'sender_name': 'PET-Saúde GT 03',
+        },
+        timeout=getattr(settings, 'EMAIL_TIMEOUT', 15),
+    )
+    if 200 <= response.status_code < 300:
+        try:
+            data = response.json()
+            if isinstance(data, dict) and data.get('ok') is True:
+                return True
+        except ValueError:
+            pass
+    logger.error('Falha no envio de e-mail via webhook. status=%s', response.status_code)
+    return False
+
+
 def _deliver_via_resend(subject, body, recipient, api_key):
     api_url = getattr(settings, 'RESEND_API_URL', 'https://api.resend.com/emails')
     response = requests.post(
@@ -42,14 +65,24 @@ def _deliver_via_resend(subject, body, recipient, api_key):
 def deliver(subject, body, recipient):
     if not recipient:
         return False
-    resend_api_key = getattr(settings, 'RESEND_API_KEY', '')
-    if resend_api_key and settings.EMAIL_BACKEND != 'django.core.mail.backends.locmem.EmailBackend':
-        try:
-            return _deliver_via_resend(subject, body, recipient, resend_api_key)
-        except Exception as error:
-            # Keep the diagnostic useful without logging credentials or message contents.
-            logger.error('Falha no envio de e-mail via Resend. tipo=%s', type(error).__name__)
-            return False
+
+    if settings.EMAIL_BACKEND != 'django.core.mail.backends.locmem.EmailBackend':
+        webhook_url = getattr(settings, 'MAIL_WEBHOOK_URL', '')
+        if webhook_url:
+            try:
+                webhook_secret = getattr(settings, 'MAIL_WEBHOOK_SECRET', '')
+                return _deliver_via_webhook(subject, body, recipient, webhook_url, webhook_secret)
+            except Exception as error:
+                logger.error('Falha no envio de e-mail via webhook. tipo=%s', type(error).__name__)
+                return False
+
+        resend_api_key = getattr(settings, 'RESEND_API_KEY', '')
+        if resend_api_key:
+            try:
+                return _deliver_via_resend(subject, body, recipient, resend_api_key)
+            except Exception as error:
+                logger.error('Falha no envio de e-mail via Resend. tipo=%s', type(error).__name__)
+                return False
 
     # Never report a console/dummy delivery as success in production.
     if not settings.DEBUG and settings.EMAIL_BACKEND in (
