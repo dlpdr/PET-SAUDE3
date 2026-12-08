@@ -12,6 +12,21 @@ python .\backup_producao.py
 
 A primeira chamada pode demorar cerca de 50 segundos enquanto o serviço Render sai do cold start. O script tenta novamente em caso de indisponibilidade. Ele gera `backup_publicacoes.json` com os registros e metadados expostos publicamente, `backup_publicacoes.sql` com INSERTs para publicações, imagens e comentários retornados pela API, e `backup_midias/` com as mídias encontradas. Como a API é pública, o backup não inclui rascunhos, publicações pendentes/rejeitadas ou dados privados de contas; as curtidas são exportadas apenas como contagem. O SQL também depende dos usuários referenciados já existirem no banco de destino.
 
+## Backup Completo no Google Drive (Contas + Todas as Publicações + Mídias)
+
+Para manter uma cópia integral e privada (incluindo todas as contas de usuários, senhas com hash, rascunhos, pendentes, rejeitadas, curtidas, comentários e todas as mídias do Cloudinary), utilize o workflow **Backup completo para Google Drive** ([`.github/workflows/backup-completo-drive.yml`](.github/workflows/backup-completo-drive.yml)) em conjunto com [`backup_completo_drive.py`](backup_completo_drive.py):
+
+- **Destino privado:** os dados não viram artifacts públicos no GitHub — tudo é enviado diretamente para a pasta `PET-Saude-Backups/` no Google Drive da conta oficial via Web App do Google Apps Script ([`scripts/google_apps_script_drive_backup.gs`](scripts/google_apps_script_drive_backup.gs)).
+- **Banco de dados (`banco_de_dados/`):** gera um `.zip` semanal (toda segunda-feira às 04:00 UTC, ou disparo manual) contendo `database_full.json`, `database_full.sql` e `cloudinary_manifest.json`, mantendo automaticamente os 12 snapshots mais recentes.
+- **Mídias (`midias_cloudinary/`):** sincroniza de forma incremental todos os arquivos `media/` do Cloudinary sem duplicar arquivos já salvos.
+- **Secrets necessários no GitHub (`Settings → Secrets and variables → Actions`):**
+  - `BACKUP_DATABASE_URL`
+  - `BACKUP_CLOUDINARY_CLOUD_NAME`
+  - `BACKUP_CLOUDINARY_API_KEY`
+  - `BACKUP_CLOUDINARY_API_SECRET`
+  - `BACKUP_DRIVE_WEBHOOK_URL`
+  - `BACKUP_DRIVE_WEBHOOK_SECRET`
+
 Repositório principal do projeto PET Saúde.
 
 ## Estrutura
