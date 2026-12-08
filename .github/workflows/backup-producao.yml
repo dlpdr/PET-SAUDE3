@@ -1,0 +1,37 @@
+name: Backup das publicações em produção
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Preparar dependências
+        run: echo "O script usa somente a biblioteca padrão do Python."
+
+      - name: Executar backup
+        run: python backup_producao.py
+
+      - name: Publicar artifact do backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-pet-saude-${{ github.run_number }}
+          path: |
+            backup_publicacoes.json
+            backup_publicacoes.sql
+            backup_midias/
+          retention-days: 90
