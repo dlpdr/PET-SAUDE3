@@ -68,7 +68,7 @@ export default function Home() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
           Conheça as ações do <br className="hidden md:block"/>
-          <span className="text-gradient drop-shadow-sm">PET Saúde</span>
+          <span className="text-gradient drop-shadow-sm">PET Saúde GT-03</span>
         </motion.h1>
 
         <motion.p 
