@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, Calendar, User, Share2, Download, Tag, Heart, MessageCircle, Send, Loader2, AlertCircle } from "lucide-react";
+import { ArrowLeft, Calendar, User, Share2, Download, Tag, Heart, MessageCircle, Send, Loader2, AlertCircle, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -18,6 +18,7 @@ export default function PublicacaoDetalhe() {
   const id = params.id;
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState("");
   const [busyLike, setBusyLike] = useState(false);
   const [busyComment, setBusyComment] = useState(false);
@@ -40,7 +41,13 @@ export default function PublicacaoDetalhe() {
       try {
         const res = await api.get(`/publications/${id}/`);
         setPost(res.data);
-        setRole(Cookies.get('access_token') ? Cookies.get('user_role') || 'visitante_registrado' : null);
+        const userRole = Cookies.get('access_token') ? Cookies.get('user_role') || 'visitante_registrado' : null;
+        setRole(userRole);
+        if (userRole === 'admin' || userRole === 'monitor') {
+          api.get<{ id?: number }>('/auth/me/')
+            .then(({ data }) => { if (typeof data.id === 'number') setCurrentUserId(data.id); })
+            .catch(() => {});
+        }
         setIsLiked(res.data.is_liked || false);
         setLikesCount(res.data.likes_count || 0);
       } catch (err: unknown) {
@@ -218,16 +225,30 @@ export default function PublicacaoDetalhe() {
       .filter((item): item is CarouselImageItem => item !== null);
 
   const extraImages = toCarouselItems(imagensGaleria.slice(1));
-  const carouselImages = toCarouselItems(imagensGaleria);
+  const canEdit = role === 'admin' || (role === 'monitor' && currentUserId !== null && post.autor?.id === currentUserId);
 
   return (
     <div className="flex flex-col items-center w-full min-h-screen bg-white">
       {post.status !== 'publicado' && <p role="status" className="w-full bg-amber-50 p-4 text-center text-amber-900">Esta publicação está {post.status === 'pendente' ? 'em análise' : post.status === 'rascunho' ? 'em rascunho' : 'rejeitada'} e não é visível ao público.</p>}
-      {role === 'admin' && post.status === 'pendente' && <div className="w-full max-w-4xl flex flex-wrap gap-3 p-4 print:hidden">
-        <button disabled={busyModeration} onClick={() => moderate('approve')} className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-50">Aprovar</button>
-        <input aria-label="Motivo da rejeição" value={motivo} onChange={e => setMotivo(e.target.value)} placeholder="Motivo da rejeição" className="flex-1 rounded-lg border p-2" />
-        <button disabled={busyModeration || !motivo.trim()} onClick={() => moderate('reject')} className="rounded-lg bg-red-700 px-4 py-2 text-white disabled:opacity-50">Rejeitar</button>
-      </div>}
+      {(canEdit || (role === 'admin' && post.status === 'pendente')) && (
+        <div className="w-full max-w-4xl flex flex-wrap items-center gap-3 p-4 print:hidden">
+          {canEdit && (
+            <Link
+              href={`/dashboard/monitor/editar-publicacao/${post.id}`}
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-brand-blue-dark)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+            >
+              <Pencil size={15} /> Editar Publicação
+            </Link>
+          )}
+          {role === 'admin' && post.status === 'pendente' && (
+            <>
+              <button disabled={busyModeration} onClick={() => moderate('approve')} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Aprovar</button>
+              <input aria-label="Motivo da rejeição" value={motivo} onChange={e => setMotivo(e.target.value)} placeholder="Motivo da rejeição" className="flex-1 min-w-[200px] rounded-lg border p-2 text-sm" />
+              <button disabled={busyModeration || !motivo.trim()} onClick={() => moderate('reject')} className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Rejeitar</button>
+            </>
+          )}
+        </div>
+      )}
       <p role="status" className="text-center text-sm text-slate-700">{feedback}</p>
       
       <section className="w-full relative h-[40vh] min-h-[300px] flex items-end justify-center group overflow-hidden">
@@ -312,9 +333,9 @@ export default function PublicacaoDetalhe() {
             <PublicationBody text={post.texto} images={extraImages} />
           </motion.div>
 
-          {/* Galeria Interativa (Roleta de Imagens) */}
-          {carouselImages.length > 0 && (
-            <ImageCarousel images={carouselImages} title="Galeria de Fotos" />
+          {/* Galeria Interativa (Roleta de Imagens — sem repetir a capa) */}
+          {extraImages.length > 0 && (
+            <ImageCarousel images={extraImages} title="Galeria de Fotos" />
           )}
 
           {/* Seção de Comentários */}

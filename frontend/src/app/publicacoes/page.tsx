@@ -5,6 +5,7 @@ import { Search, Filter, Calendar, ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import api, { getMediaUrl } from "@/lib/api";
+import { PUBLICATION_CATEGORIES, stripHtmlAndMarkers } from "@/lib/publications";
 import type { PublicationSummary, PaginatedResponse } from "@/lib/types";
 
 export default function AcervoPage() {
@@ -17,7 +18,7 @@ export default function AcervoPage() {
   const [count, setCount] = useState(0);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
-  const categories = ["Todos", "Ação Comunitária", "Cartilha Educativa", "Artigo Acadêmico"];
+  const categories = ["Todos", ...PUBLICATION_CATEGORIES];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -149,7 +150,10 @@ export default function AcervoPage() {
                     </h3>
                   </Link>
                   <p className="text-slate-500 text-sm line-clamp-3 mb-8 flex-grow leading-relaxed">
-                    {post.texto.length > 150 ? post.texto.substring(0, 150) + "..." : post.texto}
+                    {(() => {
+                      const summary = stripHtmlAndMarkers(post.texto);
+                      return summary.length > 150 ? summary.substring(0, 150) + "..." : summary;
+                    })()}
                   </p>
                   <div className="mt-auto pt-4 border-t border-slate-50">
                     <Link href={`/publicacoes/${post.id}`} className="text-[var(--color-brand-blue-dark)] font-semibold text-sm flex items-center gap-1 group-hover:gap-3 transition-all duration-300">

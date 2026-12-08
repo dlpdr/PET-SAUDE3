@@ -8,7 +8,7 @@ import SiteChrome from "@/components/SiteChrome";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "PET-Saúde GT 03 | Informação e Saúde Digital — Afrânio",
+  title: "Conheça as ações do PET Saúde | PET-Saúde GT 03",
   description: "Portal oficial do PET-Saúde GT 03 (UNIVASF e Prefeitura Municipal de Afrânio) para divulgação de ações comunitárias, cartilhas educativas e produção científica em saúde digital.",
 };
 

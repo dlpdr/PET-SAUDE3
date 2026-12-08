@@ -102,3 +102,120 @@ class PublicationFlowTests(APITestCase):
         self.draft.refresh_from_db()
         self.assertEqual(self.draft.status, 'rejeitado')
         self.assertIn('Corrigir conteúdo', deliver.call_args.args[1])
+
+    def test_monitor_editing_published_returns_to_pending_queue(self):
+        self.client.force_authenticate(self.monitor)
+        response = self.client.patch(
+            f'/api/publications/manage/{self.published.id}/',
+            {'titulo': 'Atividade Editada', 'texto': 'Texto revisado'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.published.refresh_from_db()
+        self.assertEqual(self.published.titulo, 'Atividade Editada')
+        self.assertEqual(self.published.status, 'pendente')
+
+    def test_admin_can_edit_before_and_after_approval(self):
+        original_date = self.published.data_publicacao
+        self.client.force_authenticate(self.admin)
+
+        # Edit already published without taking it offline or losing publication date
+        resp_pub = self.client.patch(
+            f'/api/publications/manage/{self.published.id}/',
+            {'titulo': 'Atividade Ajustada pelo Admin', 'categoria': 'Notícias gerais'},
+        )
+        self.assertEqual(resp_pub.status_code, 200)
+        self.published.refresh_from_db()
+        self.assertEqual(self.published.status, 'publicado')
+        self.assertEqual(self.published.titulo, 'Atividade Ajustada pelo Admin')
+        self.assertEqual(self.published.categoria, 'Notícias gerais')
+        self.assertEqual(self.published.data_publicacao, original_date)
+
+        # Edit pending publication keeping status or publishing immediately
+        pending = Publication.objects.create(
+            titulo='Pendente', texto='Inicial', categoria='Ação educativa', autor=self.monitor, status='pendente'
+        )
+        resp_pend = self.client.patch(
+            f'/api/publications/manage/{pending.id}/',
+            {'texto': '<p>Texto revisado</p>', 'status': 'pendente'},
+        )
+        self.assertEqual(resp_pend.status_code, 200)
+        pending.refresh_from_db()
+        self.assertEqual(pending.status, 'pendente')
+
+        resp_approve_edit = self.client.patch(
+            f'/api/publications/manage/{pending.id}/',
+            {'titulo': 'Pendente Aprovada', 'status': 'publicado'},
+        )
+        self.assertEqual(resp_approve_edit.status_code, 200)
+        pending.refresh_from_db()
+        self.assertEqual(pending.status, 'publicado')
+        self.assertIsNotNone(pending.data_publicacao)
+        self.assertEqual(pending.aprovado_por, self.admin)
+
+    def test_html_sanitization_preserves_safe_formatting_and_legacy_text(self):
+        self.client.force_authenticate(self.admin)
+        rich_html = (
+            '<p style="text-align: center"><strong style="color: #E85D22">Título</strong> '
+            '<span style="font-family: Georgia, serif">Texto</span></p>'
+            '<p>[[imagem:1]]</p>'
+            '<script>alert(1)</script><p onclick="steal()">Limpo</p>'
+            '<a href="javascript:alert(1)">Ruim</a><a href="https://afranio.pe.gov.br">Bom</a>'
+        )
+        resp = self.client.patch(
+            f'/api/publications/manage/{self.draft.id}/',
+            {'texto': rich_html},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.draft.refresh_from_db()
+        self.assertNotIn('<script>', self.draft.texto)
+        self.assertNotIn('onclick', self.draft.texto)
+        self.assertNotIn('javascript:', self.draft.texto)
+        self.assertIn('[[imagem:1]]', self.draft.texto)
+        self.assertIn('https://afranio.pe.gov.br', self.draft.texto)
+        self.assertIn('font-family: Georgia, serif', self.draft.texto)
+
+        # Plain text without HTML stays intact
+        resp_plain = self.client.patch(
+            f'/api/publications/manage/{self.draft.id}/',
+            {'texto': 'Texto simples 100% preservado.\nSegunda linha.'},
+        )
+        self.assertEqual(resp_plain.status_code, 200)
+        self.draft.refresh_from_db()
+        self.assertEqual(self.draft.texto, 'Texto simples 100% preservado.\nSegunda linha.')
+
+    def test_replace_cover_and_remove_extra_image_on_edit(self):
+        import tempfile
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.test import override_settings
+        from .models import PublicationImage
+
+        def make_img(name, color):
+            buf = BytesIO()
+            Image.new('RGB', (32, 32), color=color).save(buf, format='JPEG')
+            buf.seek(0)
+            return SimpleUploadedFile(name, buf.read(), content_type='image/jpeg')
+
+        self.client.force_authenticate(self.admin)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                cover = PublicationImage.objects.create(
+                    publicacao=self.draft, imagem=make_img('capa1.jpg', 'blue'), descricao_acessivel='Imagem de capa'
+                )
+                extra = PublicationImage.objects.create(
+                    publicacao=self.draft, imagem=make_img('extra1.jpg', 'red'), descricao_acessivel='Extra 1'
+                )
+                resp = self.client.patch(
+                    f'/api/publications/manage/{self.draft.id}/',
+                    {
+                        'imagem_capa': make_img('capa2.jpg', 'green'),
+                        'remover_imagens_ids': [extra.id],
+                    },
+                    format='multipart',
+                )
+                self.assertEqual(resp.status_code, 200)
+                imgs = list(self.draft.imagens.order_by('id'))
+                self.assertEqual(len(imgs), 1)
+                self.assertEqual(imgs[0].id, cover.id)
+                self.assertIn('capa2', imgs[0].imagem.name)

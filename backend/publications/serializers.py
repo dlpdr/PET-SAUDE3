@@ -1,29 +1,34 @@
 from rest_framework import serializers
 from .models import Publication, PublicationImage, Comment, Like
+from .sanitize import sanitize_publication_html
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+
 
 class UserSimpleSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'first_name', 'last_name', 'role', 'foto_perfil']
 
+
 class CommentSerializer(serializers.ModelSerializer):
     autor = UserSimpleSerializer(read_only=True)
-    
+
     class Meta:
         model = Comment
         fields = ['id', 'autor', 'texto', 'criado_em', 'ativo']
         read_only_fields = ['ativo']
+
 
 class PublicationImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = PublicationImage
         fields = ['id', 'imagem', 'descricao_acessivel', 'autorizacao_confirmada']
 
+
 class PublicationSerializer(serializers.ModelSerializer):
-    imagens = PublicationImageSerializer(many=True, read_only=True)
+    imagens = serializers.SerializerMethodField()
     autor = UserSimpleSerializer(read_only=True)
     imagem_capa = serializers.ImageField(
         write_only=True,
@@ -39,7 +44,12 @@ class PublicationSerializer(serializers.ModelSerializer):
         write_only=True,
         required=False
     )
-    
+    remover_imagens_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        write_only=True,
+        required=False
+    )
+
     likes_count = serializers.SerializerMethodField()
     comments_count = serializers.SerializerMethodField()
     is_liked = serializers.SerializerMethodField()
@@ -47,21 +57,29 @@ class PublicationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Publication
         fields = [
-            'id', 'titulo', 'texto', 'autor', 'status', 'aprovado_por', 
+            'id', 'titulo', 'texto', 'autor', 'status', 'aprovado_por',
             'data_atividade', 'data_publicacao', 'categoria', 'motivo_rejeicao',
-            'imagens', 'imagem_capa', 'novas_imagens', 'descricoes_imagens', 'criado_em', 'atualizado_em',
+            'imagens', 'imagem_capa', 'novas_imagens', 'descricoes_imagens',
+            'remover_imagens_ids', 'criado_em', 'atualizado_em',
             'likes_count', 'comments_count', 'is_liked'
         ]
         read_only_fields = ['autor', 'aprovado_por', 'data_publicacao', 'motivo_rejeicao']
 
+    def get_imagens(self, obj):
+        ordered = obj.imagens.order_by('id')
+        return PublicationImageSerializer(ordered, many=True, context=self.context).data
+
     def to_representation(self, instance):
         ret = super().to_representation(instance)
-        first_img = instance.imagens.first()
+        first_img = instance.imagens.order_by('id').first()
         ret['imagem_capa'] = first_img.imagem.url if first_img and first_img.imagem else None
         return ret
 
     def get_likes_count(self, obj):
         return obj.curtidas.count()
+
+    def validate_texto(self, value):
+        return sanitize_publication_html(value)
 
     def validate_status(self, value):
         request = self.context.get('request')
@@ -70,16 +88,26 @@ class PublicationSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        existing = self.instance.imagens.count() if self.instance else 0
-        capa_count = 1 if attrs.get('imagem_capa') else 0
+        remove_ids = set(attrs.get('remover_imagens_ids', []))
+        if self.instance:
+            existing_ids = list(self.instance.imagens.order_by('id').values_list('id', flat=True))
+            valid_remove_ids = remove_ids.intersection(existing_ids)
+            remaining_count = len([img_id for img_id in existing_ids if img_id not in valid_remove_ids])
+            has_existing_cover = remaining_count > 0
+        else:
+            remaining_count = 0
+            has_existing_cover = False
+
+        has_new_cover = bool(attrs.get('imagem_capa'))
+        capa_delta = 1 if (has_new_cover and not has_existing_cover) else 0
         novas_count = len(attrs.get('novas_imagens', []))
-        if existing + novas_count + capa_count > 5:
+        if remaining_count + novas_count + capa_delta > 5:
             raise serializers.ValidationError({'novas_imagens': 'O limite é de cinco imagens por publicação.'})
         return attrs
-        
+
     def get_comments_count(self, obj):
         return obj.comentarios.filter(ativo=True).count()
-        
+
     def get_is_liked(self, obj):
         request = self.context.get('request')
         if request and request.user.is_authenticated:
@@ -90,9 +118,10 @@ class PublicationSerializer(serializers.ModelSerializer):
         imagem_capa = validated_data.pop('imagem_capa', None)
         novas_imagens = validated_data.pop('novas_imagens', [])
         descricoes = validated_data.pop('descricoes_imagens', [])
-        
+        validated_data.pop('remover_imagens_ids', None)
+
         publicacao = super().create(validated_data)
-        
+
         if imagem_capa:
             PublicationImage.objects.create(
                 publicacao=publicacao,
@@ -109,23 +138,39 @@ class PublicationSerializer(serializers.ModelSerializer):
                 descricao_acessivel=descricao,
                 autorizacao_confirmada=True
             )
-            
+
         return publicacao
 
     def update(self, instance, validated_data):
         imagem_capa = validated_data.pop('imagem_capa', None)
         novas_imagens = validated_data.pop('novas_imagens', [])
         descricoes = validated_data.pop('descricoes_imagens', [])
-        
+        remove_ids = validated_data.pop('remover_imagens_ids', [])
+
         publicacao = super().update(instance, validated_data)
-        
+
+        if remove_ids:
+            for img in publicacao.imagens.filter(id__in=remove_ids):
+                if img.imagem:
+                    img.imagem.delete(save=False)
+                img.delete()
+
         if imagem_capa:
-            PublicationImage.objects.create(
-                publicacao=publicacao,
-                imagem=imagem_capa,
-                descricao_acessivel='Imagem de capa',
-                autorizacao_confirmada=True
-            )
+            first_img = publicacao.imagens.order_by('id').first()
+            if first_img:
+                if first_img.imagem:
+                    first_img.imagem.delete(save=False)
+                first_img.imagem = imagem_capa
+                if not first_img.descricao_acessivel:
+                    first_img.descricao_acessivel = 'Imagem de capa'
+                first_img.save()
+            else:
+                PublicationImage.objects.create(
+                    publicacao=publicacao,
+                    imagem=imagem_capa,
+                    descricao_acessivel='Imagem de capa',
+                    autorizacao_confirmada=True
+                )
 
         for i, imagem in enumerate(novas_imagens):
             descricao = descricoes[i] if i < len(descricoes) else 'Sem descrição'
@@ -135,5 +180,5 @@ class PublicationSerializer(serializers.ModelSerializer):
                 descricao_acessivel=descricao,
                 autorizacao_confirmada=True
             )
-            
+
         return publicacao

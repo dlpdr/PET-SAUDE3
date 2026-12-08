@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import api, { getMediaUrl } from "@/lib/api";
+import { stripHtmlAndMarkers } from "@/lib/publications";
 import type { PublicationSummary, PaginatedResponse } from "@/lib/types";
 
 export default function Home() {
@@ -66,8 +67,8 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          Descubra os trabalhos do <br className="hidden md:block"/>
-          <span className="text-gradient drop-shadow-sm">PET-Saúde GT 03</span>
+          Conheça as ações do <br className="hidden md:block"/>
+          <span className="text-gradient drop-shadow-sm">PET Saúde</span>
         </motion.h1>
 
         <motion.p 
@@ -180,7 +181,10 @@ export default function Home() {
                     </h3>
                   </Link>
                   <p className="text-slate-500 text-sm line-clamp-3 mb-8 flex-grow leading-relaxed">
-                    {post.texto.length > 150 ? post.texto.substring(0, 150) + "..." : post.texto}
+                    {(() => {
+                      const summary = stripHtmlAndMarkers(post.texto);
+                      return summary.length > 150 ? summary.substring(0, 150) + "..." : summary;
+                    })()}
                   </p>
                   <div className="mt-auto pt-4 border-t border-slate-50">
                     <Link href={`/publicacoes/${post.id}`} className="text-[var(--color-brand-green-dark)] font-semibold text-sm flex items-center gap-1 group-hover:gap-3 transition-all duration-300">

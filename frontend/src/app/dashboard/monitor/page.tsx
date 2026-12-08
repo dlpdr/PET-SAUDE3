@@ -125,12 +125,20 @@ export default function MonitorDashboard() {
                     <td className="px-6 py-4 text-sm text-slate-600">{formatDate(post.criado_em)}</td>
                     <td className="px-6 py-4">{getStatusBadge(post.status)}</td>
                     <td className="px-6 py-4 text-right">
-                      <Link 
-                        href={post.status === "rascunho" || post.status === "rejeitado" ? `/dashboard/monitor/editar-publicacao/${post.id}` : `/publicacoes/${post.id}`}
-                        className="text-[var(--color-brand-blue-light)] hover:text-blue-800 text-sm font-medium transition-colors"
-                      >
-                        {post.status === "rascunho" || post.status === "rejeitado" ? "Editar" : "Visualizar"}
-                      </Link>
+                      <div className="inline-flex items-center justify-end gap-3 whitespace-nowrap">
+                        <Link
+                          href={`/publicacoes/${post.id}`}
+                          className="text-slate-600 hover:text-[var(--color-brand-blue-dark)] text-sm font-medium transition-colors"
+                        >
+                          Visualizar
+                        </Link>
+                        <Link
+                          href={`/dashboard/monitor/editar-publicacao/${post.id}`}
+                          className="px-3 py-1.5 rounded-lg bg-blue-50 text-[var(--color-brand-blue-dark)] hover:bg-blue-100 text-sm font-semibold transition-colors"
+                        >
+                          Editar
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}

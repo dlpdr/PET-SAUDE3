@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { backendUrl } from '@/lib/backend';
+import { stripHtmlAndMarkers } from '@/lib/publications';
 import type { PublicationDetail } from '@/lib/types';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const post: PublicationDetail = await response.json();
     if (post.status !== 'publicado') return { robots: { index: false, follow: false } };
     const title = `${post.titulo} | PET-Saúde GT 03`;
-    const description = post.texto.replace(/<[^>]*>/g, '').slice(0, 160);
+    const description = stripHtmlAndMarkers(post.texto).slice(0, 160);
     const image = post.imagens?.[0]?.imagem;
     const site = process.env.SITE_URL;
     const imageUrl = image ? new URL(image, backendUrl()) : null;

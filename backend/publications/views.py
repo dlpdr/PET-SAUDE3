@@ -1,6 +1,5 @@
 from django.utils import timezone
 from rest_framework import viewsets, status, filters, pagination
-from rest_framework.exceptions import PermissionDenied
 from django.contrib.auth import get_user_model
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -57,18 +56,27 @@ class PublicationViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         user = self.request.user
         instance = self.get_object()
-        if user.role != 'admin' and instance.status not in ('rascunho', 'rejeitado'):
-            raise PermissionDenied('Somente rascunhos e publicações rejeitadas podem ser editados.')
-        
-        # Rule 4 & 5: When monitor edits rejected or published, it returns to pending
         novo_status = serializer.validated_data.get('status', instance.status)
-        
-        if user.role == 'monitor' and instance.status in ['rejeitado', 'publicado']:
-            if novo_status != 'rascunho':
-                serializer.save(status='pendente', motivo_rejeicao=None)
-                return
 
-        serializer.save()
+        if user.role != 'admin':
+            if instance.status in ('publicado', 'rejeitado', 'pendente'):
+                target_status = 'rascunho' if novo_status == 'rascunho' else 'pendente'
+                serializer.save(status=target_status, motivo_rejeicao=None)
+                return
+            serializer.save()
+            return
+
+        save_kwargs = {}
+        if novo_status == 'publicado':
+            save_kwargs['motivo_rejeicao'] = None
+            if not instance.aprovado_por:
+                save_kwargs['aprovado_por'] = user
+            if not instance.data_publicacao:
+                save_kwargs['data_publicacao'] = timezone.now()
+        elif novo_status == 'pendente':
+            save_kwargs['motivo_rejeicao'] = None
+
+        serializer.save(**save_kwargs)
 
     @action(detail=True, methods=['post'], permission_classes=[IsAdminUserRole])
     def approve(self, request, pk=None):

@@ -1,24 +1,19 @@
 "use client";
 
-import { ArrowLeft, Save, Send, Loader2, CheckCircle2, Plus, X, UploadCloud, Eye, PenLine, ImagePlus, Calendar } from "lucide-react";
+import { ArrowLeft, Save, Send, Loader2, CheckCircle2, Plus, X, UploadCloud, Eye, PenLine, Calendar } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import api, { getApiErrorMessage } from "@/lib/api";
 import Cookies from "js-cookie";
 import PublicationBody from "@/components/PublicationBody";
 import ImageCarousel, { type CarouselImageItem } from "@/components/ImageCarousel";
-
-const CATEGORY_LABELS: Record<string, string> = {
-  acao: "Ação Comunitária",
-  cartilha: "Cartilha Educativa",
-  artigo: "Artigo Acadêmico",
-};
+import RichTextEditor from "@/components/RichTextEditor";
+import { PUBLICATION_CATEGORIES, stripHtmlAndMarkers } from "@/lib/publications";
 
 export default function NovaPublicacao() {
   const router = useRouter();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [titulo, setTitulo] = useState("");
   const [categoria, setCategoria] = useState("");
@@ -30,34 +25,13 @@ export default function NovaPublicacao() {
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const MAX_EXTRA_IMAGES = 4; // 1 capa + até 4 imagens extras = limite de 5 do backend
-
-  const insertImageMarker = (imageNumber: number) => {
-    const marker = `[[imagem:${imageNumber}]]`;
-    const el = textareaRef.current;
-    if (!el) {
-      setTexto((prev) => (prev ? `${prev}\n\n${marker}\n\n` : `${marker}\n`));
-      return;
-    }
-    const start = el.selectionStart ?? texto.length;
-    const end = el.selectionEnd ?? texto.length;
-    const before = texto.slice(0, start);
-    const after = texto.slice(end);
-    const prefix = before && !before.endsWith("\n") ? "\n\n" : "";
-    const suffix = after && !after.startsWith("\n") ? "\n\n" : "\n";
-    const nextText = `${before}${prefix}${marker}${suffix}${after}`;
-    setTexto(nextText);
-    setTimeout(() => {
-      el.focus();
-      const cursorPos = before.length + prefix.length + marker.length + suffix.length;
-      el.setSelectionRange(cursorPos, cursorPos);
-    }, 0);
-  };
+  const isAdmin = typeof document !== "undefined" && Cookies.get("user_role") === "admin";
 
   const handleSubmit = async (e: React.FormEvent, status: "rascunho" | "pendente" | "publicado") => {
     e.preventDefault();
     setFeedback(null);
 
-    if (!titulo || !categoria || !texto || !imagemCapa) {
+    if (!titulo.trim() || !categoria || !stripHtmlAndMarkers(texto) || !imagemCapa) {
       setFeedback({ type: "error", message: "Por favor, preencha todos os campos obrigatórios e anexe uma imagem de capa." });
       setMode("edit");
       return;
@@ -66,8 +40,8 @@ export default function NovaPublicacao() {
     setIsSubmitting(true);
     try {
       const formData = new FormData();
-      formData.append("titulo", titulo);
-      formData.append("categoria", CATEGORY_LABELS[categoria] || "Artigo Acadêmico");
+      formData.append("titulo", titulo.trim());
+      formData.append("categoria", categoria);
       formData.append("texto", texto);
       formData.append("status", status);
       if (dataAtividade) {
@@ -105,19 +79,11 @@ export default function NovaPublicacao() {
     }
   };
 
-  const isAdmin = typeof document !== "undefined" && Cookies.get("user_role") === "admin";
-  const categoryLabel = CATEGORY_LABELS[categoria] || "Sem categoria";
-
   const extraPreviewImages: CarouselImageItem[] = imagens.map((img, idx) => ({
     src: img.preview,
     alt: img.descricao || `Imagem ${idx + 1}`,
     caption: img.descricao || undefined,
   }));
-
-  const allCarouselPreviewImages: CarouselImageItem[] = [
-    ...(imagemCapa ? [{ src: imagemCapa.preview, alt: titulo || "Capa da publicação", caption: "Imagem de capa" }] : []),
-    ...extraPreviewImages,
-  ];
 
   const formatActivityDate = (isoDate: string) => {
     const [year, month, day] = isoDate.split("-");
@@ -137,11 +103,10 @@ export default function NovaPublicacao() {
           <div>
             <h2 className="text-xl font-bold text-slate-800">Detalhes da Publicação</h2>
             <p className="text-sm text-slate-500 mt-1">
-              Preencha os dados abaixo para o portal PET-Saúde GT 03. Você pode inserir fotos no meio do texto e pré-visualizar antes de enviar.
+              Formate o texto, adicione fotos extras e pré-visualize exatamente como ficará publicado no portal PET-Saúde GT 03.
             </p>
           </div>
 
-          {/* Toggle Editar / Pré-visualizar */}
           <div className="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto shrink-0">
             <button
               type="button"
@@ -175,7 +140,6 @@ export default function NovaPublicacao() {
           {mode === "preview" ? (
             <div className="flex flex-col gap-6">
               <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
-                {/* Banner de capa na pré-visualização */}
                 <div className="relative h-64 sm:h-80 w-full flex items-end overflow-hidden bg-slate-900">
                   {imagemCapa ? (
                     <div
@@ -189,7 +153,7 @@ export default function NovaPublicacao() {
                   <div className="relative z-10 p-6 sm:p-8 w-full">
                     <div className="flex flex-wrap items-center gap-2 mb-3">
                       <span className="px-3 py-1 bg-[var(--color-brand-green)] text-white text-xs font-bold rounded-full uppercase tracking-wider">
-                        {categoryLabel}
+                        {categoria || "Sem categoria"}
                       </span>
                       <span className="px-3 py-1 bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-semibold rounded-full">
                         PET-Saúde GT 03
@@ -209,8 +173,8 @@ export default function NovaPublicacao() {
 
                 <div className="p-6 sm:p-8">
                   <PublicationBody text={texto} images={extraPreviewImages} showMissingPlaceholders />
-                  {allCarouselPreviewImages.length > 0 && (
-                    <ImageCarousel images={allCarouselPreviewImages} title="Galeria de Fotos" />
+                  {extraPreviewImages.length > 0 && (
+                    <ImageCarousel images={extraPreviewImages} title="Galeria de Fotos" />
                   )}
                 </div>
               </div>
@@ -261,7 +225,7 @@ export default function NovaPublicacao() {
                 </div>
 
                 <div className="md:w-1/3 flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-slate-700">Categoria *</label>
+                  <label className="text-sm font-semibold text-slate-700">Tipo de Notícia *</label>
                   <select
                     value={categoria}
                     onChange={(e) => setCategoria(e.target.value)}
@@ -269,9 +233,9 @@ export default function NovaPublicacao() {
                     required
                   >
                     <option value="" disabled>Selecione...</option>
-                    <option value="acao">Ação Comunitária</option>
-                    <option value="cartilha">Cartilha Educativa</option>
-                    <option value="artigo">Artigo Acadêmico</option>
+                    {PUBLICATION_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -328,35 +292,14 @@ export default function NovaPublicacao() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-sm font-semibold text-slate-700">Conteúdo *</label>
-                  {imagens.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs text-slate-400 mr-1">Inserir no texto:</span>
-                      {imagens.map((_, idx) => (
-                        <button
-                          key={`chip-${idx}`}
-                          type="button"
-                          onClick={() => insertImageMarker(idx + 1)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--color-brand-green)]/10 text-[var(--color-brand-green-dark)] hover:bg-[var(--color-brand-green)]/20 text-xs font-semibold transition-colors"
-                        >
-                          <ImagePlus size={13} /> Foto {idx + 1}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <textarea
-                  ref={textareaRef}
-                  rows={10}
+                <label className="text-sm font-semibold text-slate-700">Conteúdo da Publicação *</label>
+                <RichTextEditor
                   value={texto}
-                  onChange={(e) => setTexto(e.target.value)}
-                  placeholder="Escreva o texto completo da publicação aqui... Você pode clicar em 'Inserir no texto' nas imagens abaixo para colocá-las no meio da matéria."
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-blue-light)] focus:border-transparent transition-all resize-y"
-                  required
+                  onChange={setTexto}
+                  imageCount={imagens.length}
                 />
                 <p className="text-xs text-slate-400">
-                  Dica: use os botões <strong>Inserir no texto</strong> para posicionar marcadores como <code>[[imagem:1]]</code> onde quiser exibir a foto no corpo do texto.
+                  Dica: anexe fotos extras abaixo e clique em <strong>Foto 1</strong>, <strong>Foto 2</strong> na barra acima para inseri-las no meio do texto.
                 </p>
               </div>
 
@@ -368,16 +311,7 @@ export default function NovaPublicacao() {
                     <div key={`${imagem.file.name}-${index}`} className="flex gap-3 rounded-xl border border-slate-200 p-3">
                       <Image unoptimized width={96} height={96} src={imagem.preview} alt={`Prévia da imagem ${index + 1}`} className="h-24 w-24 rounded-lg object-cover bg-slate-100 shrink-0" />
                       <div className="min-w-0 flex-1 flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-[var(--color-brand-blue-dark)]">Foto {index + 1}</span>
-                          <button
-                            type="button"
-                            onClick={() => insertImageMarker(index + 1)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--color-brand-green)]/10 text-[var(--color-brand-green-dark)] hover:bg-[var(--color-brand-green)]/20 text-[11px] font-semibold"
-                          >
-                            <ImagePlus size={12} /> Inserir no texto
-                          </button>
-                        </div>
+                        <span className="text-xs font-bold text-[var(--color-brand-blue-dark)]">Foto {index + 1} (use [[imagem:{index + 1}]] no texto)</span>
                         <input
                           id={`descricao-imagem-${index}`}
                           type="text"
