@@ -246,12 +246,12 @@ export default function Home() {
             <div className="absolute -bottom-10 -right-10 opacity-15 group-hover:opacity-25 transition-all duration-700 group-hover:scale-110 text-[var(--color-brand-yellow)]">
               <BookOpen size={180} />
             </div>
-            <div className="h-14 w-14 rounded-2xl bg-white/20 backdrop-blur-md shadow-inner flex items-center justify-center text-[var(--color-brand-yellow)] mb-10 group-hover:scale-110 transition-transform duration-500">
+            <div className="h-14 w-14 rounded-2xl bg-white/20 backdrop-blur-md shadow-inner flex items-center justify-center text-amber-600 mb-10 group-hover:scale-110 transition-transform duration-500">
               <BookOpen size={28} />
             </div>
             <div className="relative z-10">
               <h3 className="text-2xl font-extrabold text-[var(--color-brand-blue-dark)] mb-4 tracking-tight">Cartilhas Educativas</h3>
-              <p className="text-slate-700 text-base font-medium leading-relaxed">
+              <p className="text-slate-600 text-base font-medium leading-relaxed">
                 Materiais didáticos ilustrados desenvolvidos para a rede municipal de saúde e para a população de Afrânio.
               </p>
             </div>
