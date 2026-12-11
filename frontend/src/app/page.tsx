@@ -236,7 +236,7 @@ export default function Home() {
 
           {/* Card 2 */}
           <motion.div 
-            className="glass-card p-6 sm:p-10 flex flex-col justify-between group bg-gradient-to-br from-[var(--color-brand-green)] to-[var(--color-brand-green-dark)] text-white overflow-hidden relative shadow-[0_10px_40px_rgba(0,158,73,0.25)] border-t border-l border-white/20 cursor-default"
+            className="glass-card p-6 sm:p-10 flex flex-col justify-between group overflow-hidden relative shadow-[0_10px_40px_rgba(0,158,73,0.25)] border-t border-l border-white/20 cursor-default"
             whileHover={{ y: -6, scale: 1.02 }}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
