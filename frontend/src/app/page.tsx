@@ -250,8 +250,8 @@ export default function Home() {
               <BookOpen size={28} />
             </div>
             <div className="relative z-10">
-              <h3 className="text-2xl font-extrabold mb-4 tracking-tight">Cartilhas Educativas</h3>
-              <p className="text-emerald-50 text-base font-medium leading-relaxed">
+              <h3 className="text-2xl font-extrabold text-[var(--color-brand-blue-dark)] mb-4 tracking-tight">Cartilhas Educativas</h3>
+              <p className="text-slate-700 text-base font-medium leading-relaxed">
                 Materiais didáticos ilustrados desenvolvidos para a rede municipal de saúde e para a população de Afrânio.
               </p>
             </div>
