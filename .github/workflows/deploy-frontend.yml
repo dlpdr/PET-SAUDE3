@@ -55,6 +55,7 @@ jobs:
         run: npm run build
 
       - name: Deploy to Vercel when credentials are configured
+        working-directory: .
         if: ${{ env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != '' }}
         run: |
           set -euo pipefail
