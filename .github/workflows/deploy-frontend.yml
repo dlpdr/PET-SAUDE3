@@ -1,4 +1,4 @@
-name: Validate frontend
+name: Deploy frontend to Vercel
 
 on:
   workflow_dispatch:
@@ -12,19 +12,24 @@ permissions:
   contents: read
 
 concurrency:
-  group: frontend-validation
+  group: production-frontend
   cancel-in-progress: false
 
 jobs:
-  validate:
+  deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: frontend
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      PRODUCTION_URL: https://pet-saude-3.vercel.app
     steps:
-      - name: Check out the commit
+      - name: Check out the production commit
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -40,8 +45,38 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Run frontend tests
+        run: npm test
+
       - name: Type-check
         run: npx tsc --noEmit
 
       - name: Build production frontend
         run: npm run build
+
+      - name: Deploy to Vercel when credentials are configured
+        if: ${{ env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p .vercel
+          printf '{"orgId":"%s","projectId":"%s"}\n' "$VERCEL_ORG_ID" "$VERCEL_PROJECT_ID" > .vercel/project.json
+          npm install --global vercel@latest
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          for attempt in {1..18}; do
+            html="$(curl --fail --silent --show-error --location "$PRODUCTION_URL/" || true)"
+            if printf '%s' "$html" | grep -Fq 'text-amber-600' \
+              && printf '%s' "$html" | grep -Fq 'text-slate-600 text-base font-medium leading-relaxed'; then
+              echo "Production domain serves the corrected Cartilhas Educativas card."
+              exit 0
+            fi
+            echo "Waiting for the production domain to serve this deployment (attempt $attempt/18)."
+            sleep 10
+          done
+          echo "The production domain did not serve the updated card after deployment. Check the Vercel project domain and production settings."
+          exit 1
+
+      - name: Skip deploy until all Vercel secrets are configured
+        if: ${{ env.VERCEL_TOKEN == '' || env.VERCEL_ORG_ID == '' || env.VERCEL_PROJECT_ID == '' }}
+        run: echo "Validation passed. Add VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID to enable the production deploy."
