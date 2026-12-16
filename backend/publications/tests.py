@@ -261,3 +261,49 @@ class PublicationFlowTests(APITestCase):
         self.assertGreater(rejected.data_publicacao, old_date)
         self.assertEqual(rejected.aprovado_por, self.admin)
         self.assertEqual(rejected.imagens.count(), 0)
+
+    def test_public_list_avoids_n_plus_one_and_preserves_counts(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        from .models import Comment, Like, PublicationImage
+
+        target_pub = None
+        for idx in range(9):
+            pub = Publication.objects.create(
+                titulo=f'Otimizada {idx}',
+                texto='<p>Conteúdo</p>',
+                categoria='Notícias gerais',
+                autor=self.monitor,
+                status='publicado',
+                data_publicacao=timezone.now(),
+            )
+            PublicationImage.objects.create(publicacao=pub, imagem=f'publications/c_{idx}.jpg', descricao_acessivel='Capa')
+            PublicationImage.objects.create(publicacao=pub, imagem=f'publications/e_{idx}.jpg', descricao_acessivel='Extra')
+            if idx == 8:
+                target_pub = pub
+
+        Like.objects.create(publicacao=target_pub, usuario=self.visitor)
+        Like.objects.create(publicacao=target_pub, usuario=self.admin)
+        Comment.objects.create(publicacao=target_pub, autor=self.visitor, texto='Ativo 1', ativo=True)
+        Comment.objects.create(publicacao=target_pub, autor=self.admin, texto='Ativo 2', ativo=True)
+        Comment.objects.create(publicacao=target_pub, autor=self.monitor, texto='Inativo', ativo=False)
+
+        self.client.force_authenticate(None)
+        with CaptureQueriesContext(connection) as anon_ctx:
+            anon_resp = self.client.get('/api/publications/', {'ordering': '-data_publicacao'})
+        self.assertEqual(anon_resp.status_code, 200)
+        self.assertLessEqual(len(anon_ctx), 5)
+
+        first_anon = anon_resp.data['results'][0]
+        self.assertEqual(first_anon['id'], target_pub.id)
+        self.assertEqual(first_anon['likes_count'], 2)
+        self.assertEqual(first_anon['comments_count'], 2)
+        self.assertFalse(first_anon['is_liked'])
+        self.assertIn('publications/c_8.jpg', first_anon['imagem_capa'])
+
+        self.client.force_authenticate(self.visitor)
+        with CaptureQueriesContext(connection) as auth_ctx:
+            auth_resp = self.client.get('/api/publications/', {'ordering': '-data_publicacao'})
+        self.assertEqual(auth_resp.status_code, 200)
+        self.assertLessEqual(len(auth_ctx), 5)
+        self.assertTrue(auth_resp.data['results'][0]['is_liked'])

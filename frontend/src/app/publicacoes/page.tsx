@@ -26,7 +26,7 @@ export default function AcervoPage() {
       setIsLoading(true);
       setError("");
       try {
-        const res = await api.get<PaginatedResponse<PublicationSummary> | PublicationSummary[]>('/publications/', {
+        const res = await api.get<PaginatedResponse<PublicationSummary> | PublicationSummary[]>('/publications', {
           params: { page, ordering: '-data_publicacao', search: searchTerm.trim(), ...(activeCategory !== 'Todos' ? { categoria: activeCategory } : {}) },
           signal: controller.signal,
         });
@@ -39,7 +39,7 @@ export default function AcervoPage() {
       } finally {
         if (!controller.signal.aborted) setIsLoading(false);
       }
-    }, 250);
+    }, searchTerm.trim() ? 250 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [page, activeCategory, searchTerm, retry]);
 

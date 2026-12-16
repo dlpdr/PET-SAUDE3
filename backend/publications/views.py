@@ -1,3 +1,5 @@
+from django.db import transaction
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 from rest_framework import viewsets, status, filters, pagination
 from django.contrib.auth import get_user_model
@@ -5,11 +7,33 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import Publication, Like, Comment
+from .models import Publication, PublicationImage, Like, Comment
 from .serializers import PublicationSerializer, CommentSerializer
 from .permissions import IsAuthorOrAdmin, IsAdminUserRole
 from accounts.mail import deliver
-from django.db import transaction
+
+
+def _optimize_publication_read_queryset(queryset, user):
+    qs = (
+        queryset
+        .select_related('autor')
+        .prefetch_related(
+            Prefetch(
+                'imagens',
+                queryset=PublicationImage.objects.order_by('id'),
+                to_attr='prefetched_imagens',
+            )
+        )
+        .annotate(
+            _likes_count=Count('curtidas', distinct=True),
+            _comments_count=Count('comentarios', filter=Q(comentarios__ativo=True), distinct=True),
+        )
+    )
+    if user and user.is_authenticated:
+        qs = qs.annotate(
+            _is_liked=Exists(Like.objects.filter(publicacao_id=OuterRef('pk'), usuario=user))
+        )
+    return qs
 
 class PublicationViewSet(viewsets.ModelViewSet):
     serializer_class = PublicationSerializer
@@ -32,9 +56,11 @@ class PublicationViewSet(viewsets.ModelViewSet):
         queryset = Publication.objects.all()
         if self.action in ('update', 'partial_update'):
             queryset = queryset.select_for_update()
-        if user.role == 'admin':
-            return queryset
-        return queryset.filter(autor=user)
+        if user.role != 'admin':
+            queryset = queryset.filter(autor=user)
+        if self.action in ('list', 'retrieve'):
+            queryset = _optimize_publication_read_queryset(queryset, user)
+        return queryset
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -111,7 +137,10 @@ class PublicationViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], permission_classes=[IsAdminUserRole])
     def pending(self, request):
-        pending_pubs = Publication.objects.filter(status='pendente').order_by('criado_em')
+        pending_pubs = _optimize_publication_read_queryset(
+            Publication.objects.filter(status='pendente').order_by('criado_em'),
+            request.user,
+        )
         serializer = self.get_serializer(pending_pubs, many=True)
         return Response(serializer.data)
 
@@ -144,15 +173,20 @@ class PublicPublicationViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['data_publicacao']
     
     def get_queryset(self):
-        from django.db.models import Q
         user = self.request.user
         if self.action == 'list':
-            return Publication.objects.filter(status='publicado').order_by('-data_publicacao', '-id')
-        if user.is_authenticated:
+            qs = Publication.objects.filter(status='publicado').order_by('-data_publicacao', '-id')
+        elif user.is_authenticated:
             if user.role == 'admin':
-                return Publication.objects.all().order_by('-data_publicacao')
-            return Publication.objects.filter(Q(status='publicado') | Q(autor=user)).order_by('-data_publicacao')
-        return Publication.objects.filter(status='publicado').order_by('-data_publicacao')
+                qs = Publication.objects.all().order_by('-data_publicacao')
+            else:
+                qs = Publication.objects.filter(Q(status='publicado') | Q(autor=user)).order_by('-data_publicacao')
+        else:
+            qs = Publication.objects.filter(status='publicado').order_by('-data_publicacao')
+
+        if self.action in ('list', 'retrieve'):
+            return _optimize_publication_read_queryset(qs, user)
+        return qs
         
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
     def like(self, request, pk=None):

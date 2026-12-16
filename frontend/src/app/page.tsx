@@ -17,7 +17,7 @@ export default function Home() {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const res = await api.get<PaginatedResponse<PublicationSummary> | PublicationSummary[]>('/publications/?ordering=-data_publicacao');
+        const res = await api.get<PaginatedResponse<PublicationSummary> | PublicationSummary[]>('/publications?ordering=-data_publicacao');
         // Pega as 3 mais recentes
         setRecentPosts((Array.isArray(res.data) ? res.data : res.data.results).slice(0, 3));
       } catch (err) {

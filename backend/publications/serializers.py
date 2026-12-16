@@ -68,16 +68,24 @@ class PublicationSerializer(serializers.ModelSerializer):
         read_only_fields = ['autor', 'aprovado_por', 'data_publicacao', 'motivo_rejeicao']
 
     def get_imagens(self, obj):
-        ordered = obj.imagens.order_by('id')
+        ordered = getattr(obj, 'prefetched_imagens', None)
+        if ordered is None:
+            ordered = obj.imagens.order_by('id')
         return PublicationImageSerializer(ordered, many=True, context=self.context).data
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
-        first_img = instance.imagens.order_by('id').first()
+        prefetched = getattr(instance, 'prefetched_imagens', None)
+        if prefetched is not None:
+            first_img = prefetched[0] if prefetched else None
+        else:
+            first_img = instance.imagens.order_by('id').first()
         ret['imagem_capa'] = first_img.imagem.url if first_img and first_img.imagem else None
         return ret
 
     def get_likes_count(self, obj):
+        if hasattr(obj, '_likes_count'):
+            return obj._likes_count
         return obj.curtidas.count()
 
     def validate_texto(self, value):
@@ -108,9 +116,13 @@ class PublicationSerializer(serializers.ModelSerializer):
         return attrs
 
     def get_comments_count(self, obj):
+        if hasattr(obj, '_comments_count'):
+            return obj._comments_count
         return obj.comentarios.filter(ativo=True).count()
 
     def get_is_liked(self, obj):
+        if hasattr(obj, '_is_liked'):
+            return bool(obj._is_liked)
         request = self.context.get('request')
         if request and request.user.is_authenticated:
             return obj.curtidas.filter(usuario=request.user).exists()
