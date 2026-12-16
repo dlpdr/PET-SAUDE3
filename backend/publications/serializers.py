@@ -1,9 +1,11 @@
+import logging
 from rest_framework import serializers
 from .models import Publication, PublicationImage, Comment, Like
 from .sanitize import sanitize_publication_html
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 class UserSimpleSerializer(serializers.ModelSerializer):
@@ -152,14 +154,20 @@ class PublicationSerializer(serializers.ModelSerializer):
         if remove_ids:
             for img in publicacao.imagens.filter(id__in=remove_ids):
                 if img.imagem:
-                    img.imagem.delete(save=False)
+                    try:
+                        img.imagem.delete(save=False)
+                    except Exception as exc:
+                        logger.warning('Falha ao excluir imagem %s do storage: %s', img.id, type(exc).__name__)
                 img.delete()
 
         if imagem_capa:
             first_img = publicacao.imagens.order_by('id').first()
             if first_img:
                 if first_img.imagem:
-                    first_img.imagem.delete(save=False)
+                    try:
+                        first_img.imagem.delete(save=False)
+                    except Exception as exc:
+                        logger.warning('Falha ao excluir capa anterior %s do storage: %s', first_img.id, type(exc).__name__)
                 first_img.imagem = imagem_capa
                 if not first_img.descricao_acessivel:
                     first_img.descricao_acessivel = 'Imagem de capa'

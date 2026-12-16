@@ -219,3 +219,45 @@ class PublicationFlowTests(APITestCase):
                 self.assertEqual(len(imgs), 1)
                 self.assertEqual(imgs[0].id, cover.id)
                 self.assertIn('capa2', imgs[0].imagem.name)
+
+    def test_admin_save_and_approve_rejected_updates_date_and_ignores_storage_delete_error(self):
+        from datetime import timedelta
+        from .models import PublicationImage
+
+        old_date = timezone.now() - timedelta(days=15)
+        rejected = Publication.objects.create(
+            titulo='Rejeitada',
+            texto='<p>Inicial</p>',
+            categoria='Outro',
+            autor=self.monitor,
+            status='rejeitado',
+            motivo_rejeicao='Faltava imagem',
+            data_publicacao=old_date,
+            aprovado_por=self.admin,
+        )
+        img_to_remove = PublicationImage.objects.create(
+            publicacao=rejected,
+            imagem='publications/fake.jpg',
+            descricao_acessivel='Remover',
+        )
+
+        self.client.force_authenticate(self.admin)
+        with patch('django.db.models.fields.files.FieldFile.delete', side_effect=RuntimeError('Cloudinary timeout')):
+            resp = self.client.patch(
+                f'/api/publications/manage/{rejected.id}/',
+                {
+                    'titulo': 'Aprovada na Edição',
+                    'categoria': 'Educação permanente',
+                    'texto': '<p>Texto corrigido pelo admin</p>',
+                    'status': 'publicado',
+                    'remover_imagens_ids': [img_to_remove.id],
+                },
+                format='json',
+            )
+        self.assertEqual(resp.status_code, 200)
+        rejected.refresh_from_db()
+        self.assertEqual(rejected.status, 'publicado')
+        self.assertIsNone(rejected.motivo_rejeicao)
+        self.assertGreater(rejected.data_publicacao, old_date)
+        self.assertEqual(rejected.aprovado_por, self.admin)
+        self.assertEqual(rejected.imagens.count(), 0)

@@ -67,12 +67,17 @@ class PublicationViewSet(viewsets.ModelViewSet):
             return
 
         save_kwargs = {}
+        was_published = instance.status == 'publicado'
         if novo_status == 'publicado':
             save_kwargs['motivo_rejeicao'] = None
-            if not instance.aprovado_por:
+            if not was_published:
                 save_kwargs['aprovado_por'] = user
-            if not instance.data_publicacao:
                 save_kwargs['data_publicacao'] = timezone.now()
+            else:
+                if not instance.aprovado_por:
+                    save_kwargs['aprovado_por'] = user
+                if not instance.data_publicacao:
+                    save_kwargs['data_publicacao'] = timezone.now()
         elif novo_status == 'pendente':
             save_kwargs['motivo_rejeicao'] = None
 

@@ -3,8 +3,9 @@
 import { ArrowLeft, UploadCloud, Save, Send, Loader2, CheckCircle2, AlertCircle, Eye, PenLine, Calendar, Trash2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import api, { getApiErrorMessage, getMediaUrl } from "@/lib/api";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import type { PublicationImage } from "@/lib/types";
@@ -30,17 +31,28 @@ export default function EditarPublicacao() {
   const [statusAtual, setStatusAtual] = useState("");
   const [motivoRejeicao, setMotivoRejeicao] = useState("");
 
+  const { user: authUser, isLoading: isCheckingAuth } = useRequireAuth(["monitor", "admin"]);
+  const feedbackRef = useRef<HTMLDivElement | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  const isAdmin = typeof document !== "undefined" && Cookies.get("user_role") === "admin";
+  const isAdmin = authUser
+    ? authUser.role === "admin"
+    : typeof document !== "undefined" && Cookies.get("user_role") === "admin";
   const dashboardHref = isAdmin ? "/dashboard/admin" : "/dashboard/monitor";
+
+  const showFeedback = (next: { type: "success" | "error"; message: string }) => {
+    setFeedback(next);
+    setTimeout(() => {
+      feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 50);
+  };
 
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const res = await api.get(`/publications/manage/${id}/`);
+        const res = await api.get(`/publications/manage/${id}`);
         const post = res.data;
         setExistingImages(post.imagens || []);
         setTitulo(post.titulo || "");
@@ -65,67 +77,110 @@ export default function EditarPublicacao() {
 
   const handleSubmit = async (e: React.FormEvent, novoStatus: string) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setFeedback(null);
 
-    if (activeExistingImages.length + imagens.length > 5) {
-      setFeedback({ type: "error", message: "O limite é de cinco imagens, incluindo as já anexadas." });
+    const capaDelta = newCover && activeExistingImages.length === 0 ? 1 : 0;
+    if (activeExistingImages.length + imagens.length + capaDelta > 5) {
+      showFeedback({ type: "error", message: "O limite é de cinco imagens, incluindo a capa e as já anexadas." });
       setMode("edit");
       return;
     }
 
     if (!titulo.trim() || !categoria || !stripHtmlAndMarkers(texto)) {
-      setFeedback({ type: "error", message: "Por favor, preencha todos os campos obrigatórios." });
+      showFeedback({ type: "error", message: "Por favor, preencha todos os campos obrigatórios." });
       setMode("edit");
       return;
     }
 
     setIsSubmitting(true);
+    let redirected = false;
     try {
-      const formData = new FormData();
-      formData.append("titulo", titulo.trim());
-      formData.append("categoria", categoria);
-      formData.append("texto", texto);
-      formData.append("status", novoStatus);
-      if (dataAtividade) {
-        formData.append("data_atividade", dataAtividade);
+      const hasFileChanges = Boolean(newCover) || imagens.length > 0;
+      if (!hasFileChanges) {
+        const payload: Record<string, unknown> = {
+          titulo: titulo.trim(),
+          categoria,
+          texto,
+          status: novoStatus,
+          data_atividade: dataAtividade || null,
+        };
+        if (removedImageIds.length > 0) {
+          payload.remover_imagens_ids = removedImageIds;
+        }
+        await api.patch(`/publications/manage/${id}`, payload);
+      } else {
+        const formData = new FormData();
+        formData.append("titulo", titulo.trim());
+        formData.append("categoria", categoria);
+        formData.append("texto", texto);
+        formData.append("status", novoStatus);
+        if (dataAtividade) {
+          formData.append("data_atividade", dataAtividade);
+        }
+
+        if (newCover) {
+          formData.append("imagem_capa", newCover.file);
+        }
+
+        removedImageIds.forEach((imgId) => {
+          formData.append("remover_imagens_ids", String(imgId));
+        });
+
+        imagens.forEach((img) => {
+          formData.append("novas_imagens", img.file);
+          formData.append("descricoes_imagens", img.descricao || "Imagem anexada");
+        });
+
+        await api.patch(`/publications/manage/${id}`, formData, {
+          headers: {
+            "Content-Type": undefined,
+          },
+        });
       }
 
-      if (newCover) {
-        formData.append("imagem_capa", newCover.file);
-      }
-
-      removedImageIds.forEach((imgId) => {
-        formData.append("remover_imagens_ids", String(imgId));
+      const isApprovingNow = isAdmin && novoStatus === "publicado" && statusAtual !== "publicado";
+      redirected = true;
+      showFeedback({
+        type: "success",
+        message: isApprovingNow
+          ? "Publicação salva e aprovada com sucesso! Redirecionando..."
+          : "Publicação atualizada com sucesso! Redirecionando...",
       });
-
-      imagens.forEach((img) => {
-        formData.append("novas_imagens", img.file);
-        formData.append("descricoes_imagens", img.descricao || "Imagem anexada");
-      });
-
-      await api.patch(`/publications/manage/${id}/`, formData, {
-        headers: {
-          "Content-Type": undefined,
-        },
-      });
-
-      setFeedback({ type: "success", message: "Publicação atualizada com sucesso! Redirecionando..." });
 
       setTimeout(() => {
         router.push(dashboardHref);
-      }, 1500);
+        router.refresh();
+      }, 800);
     } catch (error: unknown) {
       console.error(error);
-      setFeedback({
+      showFeedback({
         type: "error",
-        message: getApiErrorMessage(error, "Erro ao atualizar a publicação. Verifique os dados e tente novamente."),
+        message: getApiErrorMessage(
+          error,
+          "Erro ao atualizar a publicação. Verifique os dados e tente novamente.",
+          [
+            "titulo",
+            "categoria",
+            "texto",
+            "status",
+            "data_atividade",
+            "imagem_capa",
+            "novas_imagens",
+            "descricoes_imagens",
+            "remover_imagens_ids",
+            "non_field_errors",
+          ]
+        ),
       });
     } finally {
-      setIsSubmitting(false);
+      if (!redirected) {
+        setIsSubmitting(false);
+      }
     }
   };
 
-  if (isLoading) {
+  if (isLoading || isCheckingAuth) {
     return (
       <div className="flex justify-center py-20">
         <Loader2 className="animate-spin text-slate-400" size={32} />
@@ -192,7 +247,7 @@ export default function EditarPublicacao() {
             className="flex items-center justify-center gap-2 px-6 py-3 bg-[var(--color-brand-green)] text-white rounded-xl font-medium hover:bg-emerald-700 transition-all shadow-sm disabled:opacity-50"
           >
             {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
-            Salvar e Publicar Agora
+            Salvar e Aprovar
           </button>
         </div>
       );
@@ -286,12 +341,17 @@ export default function EditarPublicacao() {
         )}
 
         <div className="p-6 md:p-8">
-          {feedback && (
-            <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${feedback.type === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
-              {feedback.type === "success" && <CheckCircle2 size={20} />}
-              <span className="font-medium text-sm">{feedback.message}</span>
-            </div>
-          )}
+          <div ref={feedbackRef}>
+            {feedback && (
+              <div
+                role={feedback.type === "error" ? "alert" : "status"}
+                className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${feedback.type === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}
+              >
+                {feedback.type === "success" ? <CheckCircle2 size={20} className="shrink-0" /> : <AlertCircle size={20} className="shrink-0" />}
+                <span className="font-medium text-sm">{feedback.message}</span>
+              </div>
+            )}
+          </div>
 
           {mode === "preview" ? (
             <div className="flex flex-col gap-6">
@@ -327,6 +387,16 @@ export default function EditarPublicacao() {
                 </div>
               </div>
 
+              {feedback && (
+                <div
+                  role={feedback.type === "error" ? "alert" : "status"}
+                  className={`p-4 rounded-xl flex items-center gap-3 ${feedback.type === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}
+                >
+                  {feedback.type === "success" ? <CheckCircle2 size={20} className="shrink-0" /> : <AlertCircle size={20} className="shrink-0" />}
+                  <span className="font-medium text-sm">{feedback.message}</span>
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row justify-between gap-4 pt-4 border-t border-slate-100">
                 <button
                   type="button"
@@ -339,7 +409,7 @@ export default function EditarPublicacao() {
               </div>
             </div>
           ) : (
-            <form className="flex flex-col gap-6">
+            <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-6">
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="flex-1 flex flex-col gap-2">
                   <label className="text-sm font-semibold text-slate-700">Título da Publicação *</label>
@@ -555,6 +625,16 @@ export default function EditarPublicacao() {
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {feedback && (
+                <div
+                  role={feedback.type === "error" ? "alert" : "status"}
+                  className={`p-4 rounded-xl flex items-center gap-3 ${feedback.type === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}
+                >
+                  {feedback.type === "success" ? <CheckCircle2 size={20} className="shrink-0" /> : <AlertCircle size={20} className="shrink-0" />}
+                  <span className="font-medium text-sm">{feedback.message}</span>
                 </div>
               )}
 
